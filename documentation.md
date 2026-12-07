@@ -1720,3 +1720,17 @@ afficher(Calcul.doubler(5))
 ```
 
 La prise en charge actuelle couvre les classes simples, les instances, les méthodes, les attributs de classe, les constructeurs et l'héritage simple. Les propriétés, les méthodes statiques et les métaclasses ne sont pas encore prises en charge.
+
+
+# Itérateurs
+
+La fonction `iterer(collection)` crée un itérateur à partir d'une collection parcourable. `suivant(iterateur)` renvoie l'élément suivant. Une valeur par défaut facultative peut être fournie pour éviter l'erreur lorsque l'itérateur est épuisé.
+
+```
+curseur = iterer([10, 20, 30])
+afficher(suivant(curseur))
+afficher(suivant(curseur))
+afficher(suivant(curseur, nul))
+```
+
+`est_iterateur(valeur)` vérifie si une valeur est un itérateur PyQ. `est_parcourable(valeur)` vérifie si une valeur peut être utilisée dans une boucle `pour`. Les listes, tuples, chaînes, dictionnaires et ensembles peuvent être parcourus.
