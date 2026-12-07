@@ -1925,3 +1925,22 @@ Les chemins relatifs utilisés par ces fonctions sont résolus depuis le dossier
     supprimer_fichier("documents/note.txt")
 
 Les opérations impossibles ou les chemins invalides produisent une erreur d'exécution. Vérifie le chemin avant de supprimer un fichier.
+
+
+# Utilitaires avancés de collections
+
+PyQ propose plusieurs fonctions pour combiner et organiser des collections.
+
+- `zipper(collection1, collection2, ...)` combine les éléments de plusieurs collections dans une liste de tuples. Le résultat s'arrête à la collection la plus courte.
+- `aplatir(collection)` aplatit un niveau de listes et de tuples imbriqués. Les autres valeurs sont conservées.
+- `regrouper(collection, taille)` découpe une collection en groupes de la taille indiquée. Le dernier groupe peut être plus petit.
+- `premier(collection)` renvoie le premier élément.
+- `dernier(collection)` renvoie le dernier élément.
+
+    afficher(zipper([1, 2, 3], ["a", "b"]))
+    afficher(aplatir([[1, 2], [3, 4]]))
+    afficher(regrouper([1, 2, 3, 4, 5], 2))
+    afficher(premier([10, 20, 30]))
+    afficher(dernier([10, 20, 30]))
+
+Les collections doivent être parcourables. `premier()` et `dernier()` refusent les collections vides, et la taille de `regrouper()` doit être un entier strictement positif.
