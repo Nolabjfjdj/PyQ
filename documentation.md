@@ -1752,3 +1752,21 @@ afficher(suivant(curseur, nul))
 ```
 
 `est_iterateur(valeur)` vérifie si une valeur est un itérateur PyQ. `est_parcourable(valeur)` vérifie si une valeur peut être utilisée dans une boucle `pour`. Les listes, tuples, chaînes, dictionnaires et ensembles peuvent être parcourus.
+
+
+## Méthodes de classe
+
+Une méthode de classe utilise le mot-clé `classe` devant `fonction`. Elle reçoit automatiquement la classe appelée comme premier argument, généralement nommé `cls`.
+
+```
+classe Personne:
+    fonction initialiser(self, nom):
+        self.nom = nom
+    classe fonction creer(cls, nom):
+        retourner cls(nom)
+
+personne = Personne.creer("Nolan")
+afficher(personne.nom)
+```
+
+Une méthode de classe peut être appelée depuis la classe ou depuis une instance. Lorsqu'elle est héritée, elle reçoit la classe réellement utilisée pour l'appel, ce qui permet notamment de créer des instances de la classe dérivée.
