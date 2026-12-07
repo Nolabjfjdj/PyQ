@@ -82,7 +82,7 @@ PyQ prend actuellement en charge :
 - Méthodes statiques sans paramètre `self` automatique
 - Méthodes de classe avec réception automatique de la classe
 - Itérateurs avec `iterer()` et `suivant()`
-- Propriétés calculées en lecture seule
+- Propriétés calculées avec accesseurs de lecture et d'écriture
 - Fonctions d'ordre supérieur `transformer()`, `filtrer()`, `reduire()` et `appliquer()`
 - Commentaires avec `#`
 - Ensembles avec suppression automatique des doublons
