@@ -240,3 +240,26 @@ class LambdaExpression(Node):
     parameters: list
     body: Node
     line: int | None = None
+
+
+@dataclass
+class ClassDefinition(Node):
+    name: str
+    base: Node | None
+    body: list
+    line: int | None = None
+
+
+@dataclass
+class AttributeAccess(Node):
+    target: Node
+    name: str
+    line: int | None = None
+
+
+@dataclass
+class AttributeAssignment(Node):
+    target: Node
+    name: str
+    value: Node
+    line: int | None = None
