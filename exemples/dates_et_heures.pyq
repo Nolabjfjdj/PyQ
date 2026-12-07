@@ -1,0 +1,10 @@
+afficher(date_actuelle())
+afficher(heure_actuelle())
+afficher(date_heure_actuelle())
+
+date = "2024-12-25"
+afficher(formater_date(date, "%d/%m/%Y"))
+afficher(date_depuis_texte("25/12/2024", "%d/%m/%Y"))
+
+afficher(ajouter_jours("2024-02-28", 2))
+afficher(difference_jours("2024-01-01", "2024-01-31"))
