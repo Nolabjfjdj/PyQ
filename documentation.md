@@ -1707,4 +1707,16 @@ Les attributs de classe peuvent être lus et modifiés avec `NomDeClasse.attribu
 
 Une méthode redéfinie peut appeler l'implémentation héritée avec `super().nom_de_methode()`. Cette fonction est réservée aux méthodes d'instance d'une classe qui possède une classe parente.
 
+## Méthodes statiques
+
+Une méthode statique ne reçoit pas automatiquement `self`. Elle peut être appelée depuis la classe ou une instance.
+
+```
+classe Calcul:
+    statique fonction doubler(nombre):
+        retourner nombre * 2
+
+afficher(Calcul.doubler(5))
+```
+
 La prise en charge actuelle couvre les classes simples, les instances, les méthodes, les attributs de classe, les constructeurs et l'héritage simple. Les propriétés, les méthodes statiques et les métaclasses ne sont pas encore prises en charge.
