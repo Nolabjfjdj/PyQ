@@ -1607,3 +1607,43 @@ Ces fonctions ne modifient pas la collection d'origine.
 
     afficher(tous([vrai, 1, "ok"]))
     afficher(au_moins_un([faux, 0, 2]))
+
+
+---
+
+# Fonctions d'ordre supérieur
+
+Les fonctions PyQ peuvent être transmises comme arguments à d'autres fonctions.
+
+## Transformer une collection
+
+`transformer(fonction, collection)` appelle la fonction sur chaque élément et renvoie une nouvelle liste des résultats.
+
+    fonction doubler(nombre):
+        retourner nombre * 2
+
+    afficher(transformer(doubler, [1, 2, 3]))
+
+## Filtrer une collection
+
+`filtrer(fonction, collection)` conserve les éléments pour lesquels la fonction renvoie une valeur vraie.
+
+    fonction est_pair(nombre):
+        retourner nombre % 2 == 0
+
+    afficher(filtrer(est_pair, [1, 2, 3, 4]))
+
+## Réduire une collection
+
+`reduire(fonction, collection)` combine les éléments successivement. La fonction reçoit l'accumulateur puis l'élément suivant. La collection doit contenir au moins un élément.
+
+    fonction additionner(a, b):
+        retourner a + b
+
+    afficher(reduire(additionner, [1, 2, 3, 4]))
+
+## Appeler une fonction
+
+`appliquer(fonction, valeur)` appelle une fonction PyQ avec une valeur.
+
+    afficher(appliquer(doubler, 5))
