@@ -207,6 +207,7 @@ La documentation contient notamment :
     │   ├── slicing.pyq
     │   ├── methodes_chaines.pyq
     │   ├── essayer_sauf_enfin.pyq
+    │   ├── methodes_de_classe.pyq
     │   └── stress_test.pyq
     └── pyq/
         ├── __init__.py
