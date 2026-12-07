@@ -1775,6 +1775,53 @@ class Interpreter:
                 arguments[2]
             )
 
+        if node.name == "affirmer":
+            if named_arguments or len(arguments) not in (1, 2):
+                raise PyQRuntimeError("affirmer() attend une condition et éventuellement un message", node)
+            if not self.is_truthy(arguments[0]):
+                message = arguments[1] if len(arguments) == 2 else "Condition non vérifiée"
+                raise PyQRuntimeError(self.format_value(message), node)
+            return None
+
+        if node.name in ("est_pair", "est_impair"):
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError(f"{node.name}() attend exactement un entier", node)
+            value = arguments[0]
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise PyQRuntimeError(f"{node.name}() attend un entier", node)
+            return value % 2 == (0 if node.name == "est_pair" else 1)
+
+        if node.name == "quotient_reste":
+            if len(arguments) != 2 or named_arguments:
+                raise PyQRuntimeError("quotient_reste() attend exactement deux entiers", node)
+            dividend, divisor = arguments
+            if any(not isinstance(value, int) or isinstance(value, bool) for value in arguments):
+                raise PyQRuntimeError("quotient_reste() attend deux entiers", node)
+            if divisor == 0:
+                raise PyQRuntimeError("Division par zéro dans quotient_reste()", node)
+            return divmod(dividend, divisor)
+
+        if node.name in ("moyenne", "mediane", "etendue"):
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError(f"{node.name}() attend une collection de nombres", node)
+            try:
+                values = list(arguments[0])
+            except TypeError as error:
+                raise PyQRuntimeError(f"{node.name}() attend une collection parcourable", node) from error
+            if not values:
+                raise PyQRuntimeError(f"{node.name}() ne peut pas traiter une collection vide", node)
+            if any(not isinstance(value, (int, float)) or isinstance(value, bool) for value in values):
+                raise PyQRuntimeError(f"{node.name}() ne peut traiter que des nombres", node)
+            if node.name == "moyenne":
+                return sum(values) / len(values)
+            if node.name == "etendue":
+                return max(values) - min(values)
+            ordered = sorted(values)
+            middle = len(ordered) // 2
+            if len(ordered) % 2:
+                return ordered[middle]
+            return (ordered[middle - 1] + ordered[middle]) / 2
+
         if node.name == "afficher":
             if len(arguments) != 1 or named_arguments:
                 raise PyQRuntimeError(
