@@ -177,8 +177,11 @@ class PyQRuntimeTests(unittest.TestCase):
             "chien.age = 3\n"
             "afficher(chien.age)\n"
             "afficher(est_fonction(Animal.parler))\n"
+            "afficher(est_classe(Animal))\n"
+            "afficher(est_instance(chien))\n"
+            "afficher(type_de(chien))\n"
         )
-        self.assertEqual(result, ["Bonjour Milo", "Wouf Rex", "3", "vrai"])
+        self.assertEqual(result, ["Bonjour Milo", "Wouf Rex", "3", "vrai", "vrai", "vrai", "instance"])
 
     def test_list_and_dictionary_methods(self):
         result = self.run_program(
