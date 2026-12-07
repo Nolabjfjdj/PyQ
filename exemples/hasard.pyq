@@ -1,0 +1,8 @@
+afficher(aleatoire())
+afficher(aleatoire_entier(1, 100))
+
+couleur = choisir(["rouge", "vert", "bleu"])
+afficher(couleur)
+
+valeurs = melanger([1, 2, 3, 4, 5])
+afficher(valeurs)
