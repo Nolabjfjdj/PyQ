@@ -1737,7 +1737,7 @@ classe Calcul:
 afficher(Calcul.doubler(5))
 ```
 
-La prise en charge actuelle couvre les classes simples, les instances, les méthodes, les attributs de classe, les constructeurs et l'héritage simple. Les propriétés, les méthodes statiques et les métaclasses ne sont pas encore prises en charge.
+La prise en charge actuelle couvre les classes, les instances, les méthodes d'instance, les méthodes statiques, les méthodes de classe, les propriétés calculées, les attributs de classe, les constructeurs, `super()` et l'héritage simple. L'héritage multiple et les métaclasses ne sont pas pris en charge.
 
 
 # Itérateurs
