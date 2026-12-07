@@ -81,10 +81,16 @@ class ClassValue:
         self.base = base
 
     def find_method(self, name):
+        value, owner = self.find_method_owner(name)
+        return value
+
+    def find_method_owner(self, name):
         value = self.attributes.get(name)
         if isinstance(value, Function):
-            return value
-        return self.base.find_method(name) if self.base else None
+            return value, self
+        if self.base:
+            return self.base.find_method_owner(name)
+        return None, None
 
     def find_attribute(self, name):
         if name in self.attributes:
@@ -98,6 +104,12 @@ class Instance:
     def __init__(self, class_value):
         self.class_value = class_value
         self.attributes = {}
+
+
+class SuperProxy:
+    def __init__(self, instance, class_value):
+        self.instance = instance
+        self.class_value = class_value
 
 
 class Environment:
@@ -137,6 +149,7 @@ class Interpreter:
         self.environment = Environment()
         self.base_dir = Path(base_dir) if base_dir is not None else Path.cwd()
         self.imported_files = set()
+        self.method_context = []
 
     def execute(self, node):
         method = getattr(
@@ -618,10 +631,16 @@ class Interpreter:
         ]
 
         if isinstance(target, Instance):
-            function = target.class_value.find_method(node.name)
+            function, owner = target.class_value.find_method_owner(node.name)
             if function is None:
                 raise PyQRuntimeError(f"Méthode inconnue : {node.name}", node)
-            return self.invoke_function(function, [target] + arguments, node)
+            return self.invoke_function(function, [target] + arguments, node, method_owner=owner, method_instance=target)
+
+        if isinstance(target, SuperProxy):
+            function, owner = target.class_value.find_method_owner(node.name)
+            if function is None:
+                raise PyQRuntimeError(f"Méthode parente inconnue : {node.name}", node)
+            return self.invoke_function(function, [target.instance] + arguments, node, method_owner=owner, method_instance=target.instance)
 
         if isinstance(target, list):
             if node.name == "taille":
@@ -1043,6 +1062,16 @@ class Interpreter:
         return None
 
     def execute_FunctionCall(self, node):
+        if node.name == "super":
+            if node.arguments:
+                raise PyQRuntimeError("super() n'attend aucun argument", node)
+            if not self.method_context:
+                raise PyQRuntimeError("super() doit être utilisé dans une méthode d'instance", node)
+            instance, owner = self.method_context[-1]
+            if owner.base is None:
+                raise PyQRuntimeError("Cette classe ne possède pas de classe parente", node)
+            return SuperProxy(instance, owner.base)
+
         positional_arguments = []
         named_arguments = {}
         named_started = False
@@ -1820,7 +1849,10 @@ class Interpreter:
             instance = Instance(function)
             initializer = function.find_method("initialiser") or function.find_method("__init__")
             if initializer is not None:
-                self.invoke_function(initializer, [instance] + positional_arguments, node, named_arguments)
+                _, owner = function.find_method_owner("initialiser")
+                if owner is None:
+                    _, owner = function.find_method_owner("__init__")
+                self.invoke_function(initializer, [instance] + positional_arguments, node, named_arguments, owner, instance)
             elif positional_arguments or named_arguments:
                 raise PyQRuntimeError(f"Le constructeur de {function.name} n'accepte aucun argument", node)
             return instance
@@ -1833,7 +1865,7 @@ class Interpreter:
 
         return self.invoke_function(function, positional_arguments, node, named_arguments)
 
-    def invoke_function(self, function, arguments, node=None, named_arguments=None):
+    def invoke_function(self, function, arguments, node=None, named_arguments=None, method_owner=None, method_instance=None):
         named_arguments = named_arguments or {}
         if len(arguments) > len(function.parameters):
             raise PyQRuntimeError(
@@ -1883,12 +1915,16 @@ class Interpreter:
 
         previous_environment = self.environment
         self.environment = function_environment
+        if method_owner is not None and method_instance is not None:
+            self.method_context.append((method_instance, method_owner))
         try:
             for statement in function.body:
                 self.execute(statement)
         except ReturnSignal as signal:
             return signal.value
         finally:
+            if method_owner is not None and method_instance is not None:
+                self.method_context.pop()
             self.environment = previous_environment
         return None
 
