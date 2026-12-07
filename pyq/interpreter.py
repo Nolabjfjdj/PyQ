@@ -75,6 +75,7 @@ class Function:
         self.is_static = False
         self.is_property = False
         self.is_classmethod = False
+        self.property_name = None
 
 
 class ClassValue:
@@ -234,6 +235,16 @@ class Interpreter:
         target = self.execute(node.target)
         value = self.execute(node.value)
         if isinstance(target, Instance):
+            try:
+                property_value = target.class_value.find_attribute(node.name)
+            except KeyError:
+                property_value = None
+            if isinstance(property_value, Function) and property_value.is_property:
+                setter, owner = target.class_value.find_method_owner("__set_" + node.name)
+                if setter is None:
+                    raise PyQRuntimeError(f"La propriété {node.name} est en lecture seule", node)
+                self.invoke_function(setter, [target, value], node, method_owner=owner, method_instance=target)
+                return value
             target.attributes[node.name] = value
             return value
         if isinstance(target, ClassValue):
@@ -2097,6 +2108,7 @@ class Interpreter:
         function.is_static = node.is_static
         function.is_property = node.is_property
         function.is_classmethod = node.is_classmethod
+        function.property_name = node.property_name
 
         self.environment.define(
             node.name,
