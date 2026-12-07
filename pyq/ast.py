@@ -233,3 +233,10 @@ class TryStatement(Node):
     finally_body: list | None = None
     line: int | None = None
 
+
+
+@dataclass
+class LambdaExpression(Node):
+    parameters: list
+    body: Node
+    line: int | None = None
