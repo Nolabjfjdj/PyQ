@@ -1,0 +1,22 @@
+fonction doubler(nombre):
+    retourner nombre * 2
+
+fonction est_pair(nombre):
+    retourner nombre % 2 == 0
+
+fonction additionner(a, b):
+    retourner a + b
+
+nombres = [1, 2, 3, 4, 5, 6]
+
+afficher("Transformer :")
+afficher(transformer(doubler, nombres))
+
+afficher("Filtrer :")
+afficher(filtrer(est_pair, nombres))
+
+afficher("Réduire :")
+afficher(reduire(additionner, nombres))
+
+afficher("Appliquer :")
+afficher(appliquer(doubler, 21))
