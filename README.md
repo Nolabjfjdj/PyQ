@@ -74,6 +74,9 @@ PyQ prend actuellement en charge :
 - Valeurs de retour avec `retourner`
 - Fonctions utilisées dans des expressions
 - Fonctions anonymes avec `anonyme(paramètres): expression`
+- Classes et instances avec `classe`
+- Attributs d'objets et méthodes d'instance
+- Héritage simple et redéfinition de méthodes
 - Fonctions d'ordre supérieur `transformer()`, `filtrer()`, `reduire()` et `appliquer()`
 - Commentaires avec `#`
 - Ensembles avec suppression automatique des doublons
