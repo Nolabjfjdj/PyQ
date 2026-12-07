@@ -867,6 +867,24 @@ class Parser:
                     line=token.position
                 )
 
+            elif token.value == "anonyme" and self.current().type == "LPAREN":
+                self.advance()
+                parameters = []
+                if self.current().type != "RPAREN":
+                    while True:
+                        parameters.append(self.expect("IDENTIFIER").value)
+                        if self.current().type != "COMMA":
+                            break
+                        self.advance()
+                self.expect("RPAREN")
+                self.expect("COLON")
+                body = self.parse_expression()
+                expression = LambdaExpression(
+                    parameters,
+                    body,
+                    line=token.position
+                )
+
             elif self.current().type == "LPAREN":
                 self.advance()
 
