@@ -131,6 +131,15 @@ class Parser:
                 token.position
             )
 
+        if token.value == "statique":
+            self.advance()
+            if self.current().type != "IDENTIFIER" or self.current().value != "fonction":
+                self.error("'statique' doit précéder une fonction")
+            return self.mark_line(
+                self.parse_function_definition(is_static=True),
+                token.position
+            )
+
         if token.value == "classe":
             return self.mark_line(
                 self.parse_class_definition(),
@@ -268,7 +277,7 @@ class Parser:
 
         return ImportStatement(path)
 
-    def parse_function_definition(self):
+    def parse_function_definition(self, is_static=False):
         self.expect("IDENTIFIER")
 
         name = self.expect("IDENTIFIER").value
@@ -318,7 +327,8 @@ class Parser:
         return FunctionDefinition(
             name,
             parameters,
-            body
+            body,
+            is_static=is_static
         )
 
     def parse_return(self):
