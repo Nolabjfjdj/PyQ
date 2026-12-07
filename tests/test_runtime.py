@@ -228,6 +228,30 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(result, ["10", "14"])
 
+    def test_class_methods(self):
+        result = self.run_program(
+            "classe Personne:\\n"
+            "    fonction initialiser(self, nom):\\n"
+            "        self.nom = nom\\n"
+            "    classe fonction creer(cls, nom):\\n"
+            "        retourner cls(nom)\\n"
+            "classe Etudiant(Personne):\\n"
+            "    fonction initialiser(self, nom):\\n"
+            "        self.nom = nom + \\" (étudiant)\\"\\n"
+            "personne = Personne.creer(\\"Nolan\\")\\n"
+            "etudiant = Etudiant.creer(\\"Milo\\")\\n"
+            "autre = personne.creer(\\"Léa\\")\\n"
+            "afficher(personne.nom)\\n"
+            "afficher(etudiant.nom)\\n"
+            "afficher(autre.nom)\\n"
+            "afficher(type_de(personne))\\n"
+            "afficher(type_de(etudiant))\\n"
+        )
+        self.assertEqual(
+            result,
+            ["Nolan", "Milo (étudiant)", "Léa", "instance", "instance"]
+        )
+
     def test_iterators(self):
         result = self.run_program(
             "it = iterer([10, 20])\n"
