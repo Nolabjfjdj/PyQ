@@ -1817,13 +1817,11 @@ class Interpreter:
             )
 
         if isinstance(function, ClassValue):
-            if named_arguments:
-                raise PyQRuntimeError("Les constructeurs n'acceptent pas encore les arguments nommés", node)
             instance = Instance(function)
             initializer = function.find_method("initialiser") or function.find_method("__init__")
             if initializer is not None:
-                self.invoke_function(initializer, [instance] + positional_arguments, node)
-            elif positional_arguments:
+                self.invoke_function(initializer, [instance] + positional_arguments, node, named_arguments)
+            elif positional_arguments or named_arguments:
                 raise PyQRuntimeError(f"Le constructeur de {function.name} n'accepte aucun argument", node)
             return instance
 
