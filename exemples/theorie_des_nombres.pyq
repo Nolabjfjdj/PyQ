@@ -1,0 +1,6 @@
+afficher(pgcd(48, 18))
+afficher(ppcm(12, 18))
+afficher(puissance_modulaire(2, 10, 1000))
+afficher(est_premier(29))
+afficher(diviseurs(36))
+afficher(nombres_premiers(30))
