@@ -204,6 +204,19 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(result, ["PyQ", "vrai", "Projet", "faux"])
 
+    def test_super_method_calls(self):
+        result = self.run_program(
+            "classe Animal:\n"
+            "    fonction parler(self):\n"
+            "        retourner \"Un son\"\n"
+            "classe Chien(Animal):\n"
+            "    fonction parler(self):\n"
+            "        retourner super().parler() + \" puis Wouf\"\n"
+            "chien = Chien()\n"
+            "afficher(chien.parler())\n"
+        )
+        self.assertEqual(result, ["Un son puis Wouf"])
+
     def test_list_and_dictionary_methods(self):
         result = self.run_program(
             "liste = [3, 1, 2]\n"
