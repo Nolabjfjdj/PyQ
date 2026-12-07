@@ -1,0 +1,8 @@
+nombres = [1, 2, 3, 4, 5, 6]
+lettres = ["a", "b", "c"]
+
+afficher(zipper(nombres, lettres))
+afficher(aplatir([[1, 2], [3, 4], [5]]))
+afficher(regrouper(nombres, 2))
+afficher(premier(nombres))
+afficher(dernier(nombres))
