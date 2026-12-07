@@ -1120,7 +1120,7 @@ class Interpreter:
         if node.name in (
             "est_nombre", "est_texte", "est_liste",
             "est_tuple", "est_dictionnaire", "est_booleen",
-            "est_nul"
+            "est_nul", "est_ensemble", "est_fonction"
         ):
             if len(arguments) != 1 or named_arguments:
                 raise PyQRuntimeError(
@@ -1142,7 +1142,11 @@ class Interpreter:
                 return isinstance(value, dict)
             if node.name == "est_booleen":
                 return isinstance(value, bool)
-            return value is None
+            if node.name == "est_nul":
+                return value is None
+            if node.name == "est_ensemble":
+                return isinstance(value, set)
+            return isinstance(value, Function)
 
         if node.name == "puissance":
             if len(arguments) != 2 or named_arguments:
