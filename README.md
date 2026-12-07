@@ -79,6 +79,7 @@ PyQ prend actuellement en charge :
 - Héritage simple et redéfinition de méthodes
 - Attributs de classe et inspection des relations d'héritage
 - Appels aux méthodes parentes avec `super()`
+- Méthodes statiques sans paramètre `self` automatique
 - Fonctions d'ordre supérieur `transformer()`, `filtrer()`, `reduire()` et `appliquer()`
 - Commentaires avec `#`
 - Ensembles avec suppression automatique des doublons
