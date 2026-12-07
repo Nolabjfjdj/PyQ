@@ -1,0 +1,11 @@
+valeurs = [10, 20, 30]
+curseur = iterer(valeurs)
+
+tantque vrai:
+    valeur = suivant(curseur, nul)
+    si valeur est nul:
+        interrompre
+    afficher(valeur)
+
+afficher(est_iterateur(curseur))
+afficher(est_parcourable(valeurs))
