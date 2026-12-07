@@ -332,5 +332,21 @@ class PyQRuntimeTests(unittest.TestCase):
                 interpreter.execute(program)
 
 
+    def test_number_theory_functions(self):
+        result = self.run_program(
+            "afficher(pgcd(48, 18))\\n"
+            "afficher(ppcm(12, 18))\\n"
+            "afficher(puissance_modulaire(2, 10, 1000))\\n"
+            "afficher(est_premier(29))\\n"
+            "afficher(est_premier(21))\\n"
+            "afficher(diviseurs(12))\\n"
+            "afficher(nombres_premiers(12))\\n"
+        )
+        self.assertEqual(
+            result,
+            ["6", "36", "24", "vrai", "faux", "[1, 2, 3, 4, 6, 12]", "[2, 3, 5, 7, 11]"]
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
