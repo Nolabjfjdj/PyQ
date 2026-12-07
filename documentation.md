@@ -1874,3 +1874,20 @@ PyQ peut convertir des valeurs en JSON, lire du JSON depuis une chaîne et écha
     recharge = lire_json("donnees.json")
 
 Les chaînes JSON invalides, les chemins illisibles et les valeurs non compatibles avec JSON produisent une erreur d'exécution. Les fichiers sont résolus par rapport au dossier de base du programme.
+
+
+# Fonctions aléatoires
+
+PyQ fournit quatre fonctions pour produire des valeurs ou réorganiser une collection de manière aléatoire.
+
+- `aleatoire()` renvoie un nombre décimal supérieur ou égal à 0 et strictement inférieur à 1.
+- `aleatoire_entier(minimum, maximum)` renvoie un entier compris entre les deux bornes, bornes incluses.
+- `choisir(collection)` renvoie un élément choisi au hasard dans une collection non vide.
+- `melanger(collection)` renvoie une nouvelle liste contenant les éléments dans un ordre aléatoire. La collection d'origine n'est pas modifiée.
+
+    afficher(aleatoire())
+    afficher(aleatoire_entier(1, 100))
+    afficher(choisir(["rouge", "vert", "bleu"]))
+    afficher(melanger([1, 2, 3, 4, 5]))
+
+`aleatoire_entier()` attend deux entiers et la borne minimale ne peut pas dépasser la borne maximale. `choisir()` et `melanger()` attendent une valeur parcourable ; choisir dans une collection vide provoque une erreur.
