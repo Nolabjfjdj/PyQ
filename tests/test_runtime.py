@@ -380,5 +380,20 @@ class PyQRuntimeTests(unittest.TestCase):
             self.assertTrue((Path(directory) / "donnees.json").exists())
 
 
+    def test_random_functions(self):
+        result = self.run_program(
+            "valeur = aleatoire()\\n"
+            "afficher(valeur >= 0 et valeur < 1)\\n"
+            "entier = aleatoire_entier(3, 7)\\n"
+            "afficher(entier >= 3 et entier <= 7)\\n"
+            "choix = choisir([10, 20, 30])\\n"
+            "afficher(choix dans [10, 20, 30])\\n"
+            "melange = melanger([1, 2, 3, 4])\\n"
+            "afficher(taille(melange))\\n"
+            "afficher(somme(melange))\\n"
+        )
+        self.assertEqual(result, ["vrai", "vrai", "vrai", "4", "10"])
+
+
 if __name__ == "__main__":
     unittest.main()
