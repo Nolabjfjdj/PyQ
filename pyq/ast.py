@@ -150,6 +150,7 @@ class FunctionDefinition(Node):
     is_static: bool = False
     is_property: bool = False
     is_classmethod: bool = False
+    property_name: str | None = None
     line: int | None = None
 
 
