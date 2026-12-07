@@ -395,5 +395,35 @@ class PyQRuntimeTests(unittest.TestCase):
         self.assertEqual(result, ["vrai", "vrai", "vrai", "4", "10"])
 
 
+    def test_filesystem_helpers(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            interpreter = Interpreter(base_dir=directory)
+            source = (
+                "creer_dossier(\\"documents\\")\\n"
+                "écrire_fichier(\\"documents/note.txt\\", \\"bonjour\\")\\n"
+                "afficher(chemin_existe(\\"documents/note.txt\\"))\\n"
+                "afficher(est_fichier(\\"documents/note.txt\\"))\\n"
+                "afficher(est_dossier(\\"documents\\"))\\n"
+                "afficher(nom_fichier(\\"documents/note.txt\\"))\\n"
+                "afficher(extension_fichier(\\"documents/note.txt\\"))\\n"
+                "afficher(chemin_parent(\\"documents/note.txt\\"))\\n"
+                "afficher(lister_fichiers(\\"documents\\"))\\n"
+                "supprimer_fichier(\\"documents/note.txt\\")\\n"
+                "afficher(chemin_existe(\\"documents/note.txt\\"))\\n"
+            )
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                program = Parser(Lexer(source).tokenize()).parse()
+                interpreter.execute(program)
+            self.assertEqual(
+                output.getvalue().splitlines(),
+                ["vrai", "vrai", "vrai", "note.txt", ".txt", "documents", "['note.txt']", "faux"]
+            )
+            self.assertTrue((Path(directory) / "documents").is_dir())
+
+
 if __name__ == "__main__":
     unittest.main()
