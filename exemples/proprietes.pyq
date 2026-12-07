@@ -1,0 +1,10 @@
+classe Rectangle:
+    fonction initialiser(self, largeur, hauteur):
+        self.largeur = largeur
+        self.hauteur = hauteur
+
+    propriete fonction aire(self):
+        retourner self.largeur * self.hauteur
+
+rectangle = Rectangle(4, 5)
+afficher(rectangle.aire)
