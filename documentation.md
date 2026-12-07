@@ -1647,3 +1647,16 @@ Les fonctions PyQ peuvent être transmises comme arguments à d'autres fonctions
 `appliquer(fonction, valeur)` appelle une fonction PyQ avec une valeur.
 
     afficher(appliquer(doubler, 5))
+
+
+## Fonctions anonymes
+
+Une fonction courte peut être créée directement avec `anonyme`. Les paramètres sont placés entre parenthèses, puis l'expression de retour suit les deux-points.
+
+    doubler = anonyme(nombre): nombre * 2
+    afficher(doubler(5))
+
+Les fonctions anonymes peuvent être passées à `transformer()`, `filtrer()`, `reduire()` et `appliquer()`.
+
+    afficher(transformer(anonyme(x): x * 2, [1, 2, 3]))
+    afficher(filtrer(anonyme(x): x > 1, [1, 2, 3]))
