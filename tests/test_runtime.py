@@ -439,5 +439,26 @@ class PyQRuntimeTests(unittest.TestCase):
         )
 
 
+    def test_date_functions(self):
+        result = self.run_program(
+            "afficher(ajouter_jours(\\"2024-02-28\\", 2))\\n"
+            "afficher(difference_jours(\\"2024-01-01\\", \\"2024-01-31\\"))\\n"
+            "afficher(formater_date(\\"2024-12-25\\", \\"%d/%m/%Y\\"))\\n"
+            "afficher(date_depuis_texte(\\"25/12/2024\\", \\"%d/%m/%Y\\"))\\n"
+        )
+        self.assertEqual(
+            result,
+            ["2024-03-01", "30", "25/12/2024", "2024-12-25T00:00:00"]
+        )
+
+    def test_current_date_and_time_formats(self):
+        result = self.run_program(
+            "afficher(taille(date_actuelle()))\\n"
+            "afficher(taille(heure_actuelle()))\\n"
+            "afficher(taille(date_heure_actuelle()) > 10)\\n"
+        )
+        self.assertEqual(result, ["10", "8", "vrai"])
+
+
 if __name__ == "__main__":
     unittest.main()
