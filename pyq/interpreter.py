@@ -1694,7 +1694,66 @@ class Interpreter:
                 node
             )
 
-        return self.invoke_function(function, positional_arguments, node)
+        return self.invoke_function(function, positional_arguments, node, named_arguments)
+
+    def invoke_function(self, function, arguments, node=None, named_arguments=None):
+        named_arguments = named_arguments or {}
+        if len(arguments) > len(function.parameters):
+            raise PyQRuntimeError(
+                f"La fonction {function.name} attend au maximum {len(function.parameters)} argument(s)",
+                node
+            )
+
+        parameter_names = set(function.parameters)
+        parameter_values = {}
+
+        for index, value in enumerate(arguments):
+            parameter_values[function.parameters[index]] = value
+
+        for name, value in named_arguments.items():
+            if name not in parameter_names:
+                raise PyQRuntimeError(
+                    f"La fonction {function.name} n'a pas de paramètre nommé : {name}",
+                    node
+                )
+            if name in parameter_values:
+                raise PyQRuntimeError(
+                    f"L'argument {name} a été fourni plusieurs fois",
+                    node
+                )
+            parameter_values[name] = value
+
+        required_count = len(function.parameters) - len(function.defaults)
+        missing_required = [
+            parameter
+            for parameter in function.parameters[:required_count]
+            if parameter not in parameter_values
+        ]
+        if missing_required:
+            raise PyQRuntimeError(
+                f"La fonction {function.name} a des paramètres obligatoires manquants : {', '.join(missing_required)}",
+                node
+            )
+
+        function_environment = Environment(function.closure)
+        default_start = required_count
+        for index, parameter in enumerate(function.parameters):
+            if parameter in parameter_values:
+                value = parameter_values[parameter]
+            else:
+                value = function.defaults[index - default_start]
+            function_environment.define(parameter, value)
+
+        previous_environment = self.environment
+        self.environment = function_environment
+        try:
+            for statement in function.body:
+                self.execute(statement)
+        except ReturnSignal as signal:
+            return signal.value
+        finally:
+            self.environment = previous_environment
+        return None
 
     def execute_VariableAssignment(self, node):
         value = self.execute(node.value)
