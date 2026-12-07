@@ -1775,6 +1775,72 @@ class Interpreter:
                 arguments[2]
             )
 
+        if node.name in ("pgcd", "ppcm"):
+            if len(arguments) != 2 or named_arguments:
+                raise PyQRuntimeError(f"{node.name}() attend exactement deux entiers", node)
+            left, right = arguments
+            if any(not isinstance(value, int) or isinstance(value, bool) for value in arguments):
+                raise PyQRuntimeError(f"{node.name}() attend deux entiers", node)
+            divisor = math.gcd(left, right)
+            if node.name == "pgcd":
+                return divisor
+            if divisor == 0:
+                return 0
+            return abs(left // divisor * right)
+
+        if node.name == "puissance_modulaire":
+            if len(arguments) != 3 or named_arguments:
+                raise PyQRuntimeError("puissance_modulaire() attend trois entiers", node)
+            base, exponent, modulus = arguments
+            if any(not isinstance(value, int) or isinstance(value, bool) for value in arguments):
+                raise PyQRuntimeError("puissance_modulaire() attend trois entiers", node)
+            if exponent < 0:
+                raise PyQRuntimeError("L'exposant de puissance_modulaire() doit être positif ou nul", node)
+            if modulus == 0:
+                raise PyQRuntimeError("Le modulo de puissance_modulaire() ne peut pas être zéro", node)
+            return pow(base, exponent, modulus)
+
+        if node.name in ("est_premier", "diviseurs", "nombres_premiers"):
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError(f"{node.name}() attend exactement un entier", node)
+            value = arguments[0]
+            if not isinstance(value, int) or isinstance(value, bool):
+                raise PyQRuntimeError(f"{node.name}() attend un entier", node)
+            if node.name == "est_premier":
+                if value < 2:
+                    return False
+                if value % 2 == 0:
+                    return value == 2
+                divisor = 3
+                while divisor * divisor <= value:
+                    if value % divisor == 0:
+                        return False
+                    divisor += 2
+                return True
+            if value < 0 or (node.name == "diviseurs" and value == 0):
+                raise PyQRuntimeError(f"{node.name}() attend un entier positif ou nul", node)
+            if node.name == "nombres_premiers":
+                sieve = [True] * (value + 1)
+                if value >= 0:
+                    sieve[0] = False
+                if value >= 1:
+                    sieve[1] = False
+                candidate = 2
+                while candidate * candidate <= value:
+                    if sieve[candidate]:
+                        for multiple in range(candidate * candidate, value + 1, candidate):
+                            sieve[multiple] = False
+                    candidate += 1
+                return [number for number, prime in enumerate(sieve) if prime]
+            result = set()
+            divisor = 1
+            while divisor * divisor <= value:
+                if value % divisor == 0:
+                    result.add(divisor)
+                    result.add(value // divisor)
+                divisor += 1
+            return sorted(result)
+
         if node.name == "affirmer":
             if named_arguments or len(arguments) not in (1, 2):
                 raise PyQRuntimeError("affirmer() attend une condition et éventuellement un message", node)
