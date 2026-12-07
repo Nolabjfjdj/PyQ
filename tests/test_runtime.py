@@ -348,5 +348,37 @@ class PyQRuntimeTests(unittest.TestCase):
         )
 
 
+    def test_json_text_round_trip(self):
+        result = self.run_program(
+            "source = {\\"nom\\": \\"PyQ\\", \\"actif\\": vrai, \\"valeurs\\": [1, 2, 3]}\\n"
+            "contenu = json_texte(source)\\n"
+            "copie = lire_json_texte(contenu)\\n"
+            "afficher(copie[\\"nom\\"])\\n"
+            "afficher(copie[\\"actif\\"])\\n"
+            "afficher(copie[\\"valeurs\\"])\\n"
+        )
+        self.assertEqual(result, ["PyQ", "vrai", "[1, 2, 3]"])
+
+    def test_json_file_round_trip(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            interpreter = Interpreter(base_dir=directory)
+            source = (
+                "donnees = {\\"nom\\": \\"PyQ\\", \\"version\\": 1}\\n"
+                "écrire_json(\\"donnees.json\\", donnees)\\n"
+                "recharge = lire_json(\\"donnees.json\\")\\n"
+                "afficher(recharge[\\"nom\\"])\\n"
+                "afficher(recharge[\\"version\\"])\\n"
+            )
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                program = Parser(Lexer(source).tokenize()).parse()
+                interpreter.execute(program)
+            self.assertEqual(output.getvalue().splitlines(), ["PyQ", "1"])
+            self.assertTrue((Path(directory) / "donnees.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
