@@ -72,6 +72,7 @@ class Function:
         self.body = body
         self.closure = closure
         self.defaults = defaults
+        self.is_static = False
 
 
 class ClassValue:
@@ -634,7 +635,15 @@ class Interpreter:
             function, owner = target.class_value.find_method_owner(node.name)
             if function is None:
                 raise PyQRuntimeError(f"Méthode inconnue : {node.name}", node)
+            if function.is_static:
+                return self.invoke_function(function, arguments, node)
             return self.invoke_function(function, [target] + arguments, node, method_owner=owner, method_instance=target)
+
+        if isinstance(target, ClassValue):
+            function, owner = target.find_method_owner(node.name)
+            if function is None or not function.is_static:
+                raise PyQRuntimeError(f"La méthode {node.name} n'est pas une méthode statique", node)
+            return self.invoke_function(function, arguments, node)
 
         if isinstance(target, SuperProxy):
             function, owner = target.class_value.find_method_owner(node.name)
@@ -2027,6 +2036,7 @@ class Interpreter:
             self.environment,
             defaults
         )
+        function.is_static = node.is_static
 
         self.environment.define(
             node.name,
