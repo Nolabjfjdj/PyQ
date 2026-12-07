@@ -1623,6 +1623,62 @@ class Interpreter:
 
             return None
 
+        if node.name in ("transformer", "filtrer", "appliquer", "reduire"):
+            if named_arguments:
+                raise PyQRuntimeError(
+                    f"{node.name}() n'accepte pas d'arguments nommés",
+                    node
+                )
+
+            expected = 3 if node.name == "reduire" else 2
+            if len(arguments) != expected:
+                raise PyQRuntimeError(
+                    f"{node.name}() attend {expected} arguments",
+                    node
+                )
+
+            function = arguments[0] if node.name != "reduire" else arguments[0]
+            if not isinstance(function, Function):
+                raise PyQRuntimeError(
+                    f"Le premier argument de {node.name}() doit être une fonction PyQ",
+                    node
+                )
+
+            if node.name == "appliquer":
+                return self.invoke_function(function, arguments[1:], node)
+
+            if node.name == "reduire":
+                iterable = arguments[1]
+                try:
+                    iterator = iter(iterable)
+                    result = next(iterator)
+                except (TypeError, StopIteration) as error:
+                    raise PyQRuntimeError(
+                        "reduire() attend une collection non vide",
+                        node
+                    ) from error
+
+                for item in iterator:
+                    result = self.invoke_function(function, [result, item], node)
+                return result
+
+            try:
+                iterable = iter(arguments[1])
+            except TypeError as error:
+                raise PyQRuntimeError(
+                    f"{node.name}() attend une collection parcourable",
+                    node
+                ) from error
+
+            result = []
+            for item in iterable:
+                value = self.invoke_function(function, [item], node)
+                if node.name == "transformer":
+                    result.append(value)
+                elif self.is_truthy(value):
+                    result.append(item)
+            return result
+
         try:
             function = self.environment.get(node.name)
 
@@ -1638,81 +1694,7 @@ class Interpreter:
                 node
             )
 
-        if len(positional_arguments) > len(function.parameters):
-            raise PyQRuntimeError(
-                f"La fonction {function.name} attend au maximum {len(function.parameters)} argument(s), "
-                f"mais {len(positional_arguments)} ont été fournis",
-                node
-            )
-
-        parameter_values = {}
-
-        for index, value in enumerate(positional_arguments):
-            parameter_values[function.parameters[index]] = value
-
-        parameter_names = set(function.parameters)
-
-        for name, value in named_arguments.items():
-            if name not in parameter_names:
-                raise PyQRuntimeError(
-                    f"La fonction {function.name} n'a pas de paramètre nommé : {name}",
-                    node
-                )
-
-            if name in parameter_values:
-                raise PyQRuntimeError(
-                    f"L'argument {name} a été fourni plusieurs fois",
-                    node
-                )
-
-            parameter_values[name] = value
-
-        required_count = len(function.parameters) - len(function.defaults)
-
-        missing_required = [
-            parameter
-            for parameter in function.parameters[:required_count]
-            if parameter not in parameter_values
-        ]
-
-        if missing_required:
-            raise PyQRuntimeError(
-                f"La fonction {function.name} a des paramètres obligatoires manquants : "
-                f"{', '.join(missing_required)}",
-                node
-            )
-
-        function_environment = Environment(
-            function.closure
-        )
-
-        default_start = required_count
-
-        for index, parameter in enumerate(function.parameters):
-            if parameter in parameter_values:
-                value = parameter_values[parameter]
-            else:
-                value = function.defaults[index - default_start]
-
-            function_environment.define(
-                parameter,
-                value
-            )
-
-        previous_environment = self.environment
-        self.environment = function_environment
-
-        try:
-            for statement in function.body:
-                self.execute(statement)
-
-        except ReturnSignal as signal:
-            return signal.value
-
-        finally:
-            self.environment = previous_environment
-
-        return None
+        return self.invoke_function(function, positional_arguments, node)
 
     def execute_VariableAssignment(self, node):
         value = self.execute(node.value)
