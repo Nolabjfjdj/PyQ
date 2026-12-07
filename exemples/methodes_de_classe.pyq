@@ -1,0 +1,15 @@
+classe Personne:
+    fonction initialiser(self, nom):
+        self.nom = nom
+    classe fonction creer(cls, nom):
+        retourner cls(nom)
+
+classe Etudiant(Personne):
+    fonction initialiser(self, nom):
+        self.nom = nom + " (étudiant)"
+
+personne = Personne.creer("Nolan")
+etudiant = Etudiant.creer("Milo")
+
+afficher(personne.nom)
+afficher(etudiant.nom)
