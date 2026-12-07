@@ -1,5 +1,6 @@
 import json
 import math
+import random
 from pathlib import Path
 
 from pyq.lexer import Lexer
@@ -1775,6 +1776,42 @@ class Interpreter:
                 arguments[1],
                 arguments[2]
             )
+
+        if node.name == "aleatoire":
+            if arguments or named_arguments:
+                raise PyQRuntimeError("aleatoire() n'attend aucun argument", node)
+            return random.random()
+
+        if node.name == "aleatoire_entier":
+            if len(arguments) != 2 or named_arguments:
+                raise PyQRuntimeError("aleatoire_entier() attend deux entiers", node)
+            minimum, maximum = arguments
+            if any(not isinstance(value, int) or isinstance(value, bool) for value in arguments):
+                raise PyQRuntimeError("aleatoire_entier() attend deux entiers", node)
+            if minimum > maximum:
+                raise PyQRuntimeError("La borne minimale ne peut pas dépasser la borne maximale", node)
+            return random.randint(minimum, maximum)
+
+        if node.name == "choisir":
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError("choisir() attend une collection", node)
+            try:
+                values = list(arguments[0])
+            except TypeError as error:
+                raise PyQRuntimeError("choisir() attend une valeur parcourable", node) from error
+            if not values:
+                raise PyQRuntimeError("choisir() ne peut pas choisir dans une collection vide", node)
+            return random.choice(values)
+
+        if node.name == "melanger":
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError("melanger() attend une collection", node)
+            try:
+                values = list(arguments[0])
+            except TypeError as error:
+                raise PyQRuntimeError("melanger() attend une valeur parcourable", node) from error
+            random.shuffle(values)
+            return values
 
         if node.name in ("pgcd", "ppcm"):
             if len(arguments) != 2 or named_arguments:
