@@ -1707,6 +1707,24 @@ Les attributs de classe peuvent être lus et modifiés avec `NomDeClasse.attribu
 
 Une méthode redéfinie peut appeler l'implémentation héritée avec `super().nom_de_methode()`. Cette fonction est réservée aux méthodes d'instance d'une classe qui possède une classe parente.
 
+## Propriétés calculées
+
+Une propriété calculée utilise le mot-clé `propriete` devant une fonction. Lorsqu'elle est lue depuis une instance, la fonction est exécutée automatiquement sans parenthèses.
+
+```
+classe Rectangle:
+    fonction initialiser(self, largeur, hauteur):
+        self.largeur = largeur
+        self.hauteur = hauteur
+    propriete fonction aire(self):
+        retourner self.largeur * self.hauteur
+
+rectangle = Rectangle(4, 5)
+afficher(rectangle.aire)
+```
+
+Les propriétés actuelles sont en lecture seule. Les accesseurs d'écriture ne sont pas encore disponibles.
+
 ## Méthodes statiques
 
 Une méthode statique ne reçoit pas automatiquement `self`. Elle peut être appelée depuis la classe ou une instance.
