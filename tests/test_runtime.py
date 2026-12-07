@@ -228,6 +228,18 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(result, ["10", "14"])
 
+    def test_iterators(self):
+        result = self.run_program(
+            "it = iterer([10, 20])\n"
+            "afficher(est_iterateur(it))\n"
+            "afficher(est_parcourable(\"PyQ\"))\n"
+            "afficher(suivant(it))\n"
+            "afficher(suivant(it))\n"
+            "afficher(suivant(it, \"fini\"))\n"
+            "afficher(type_de(iterer((1, 2))))\n"
+        )
+        self.assertEqual(result, ["vrai", "vrai", "10", "20", "fini", "iterateur"])
+
     def test_list_and_dictionary_methods(self):
         result = self.run_program(
             "liste = [3, 1, 2]\n"
