@@ -73,6 +73,8 @@ PyQ prend actuellement en charge :
 - Portées locales
 - Valeurs de retour avec `retourner`
 - Fonctions utilisées dans des expressions
+- Fonctions anonymes avec `anonyme(paramètres): expression`
+- Fonctions d'ordre supérieur `transformer()`, `filtrer()`, `reduire()` et `appliquer()`
 - Commentaires avec `#`
 - Ensembles avec suppression automatique des doublons
 - Opérations d'union, d'intersection et de différence
