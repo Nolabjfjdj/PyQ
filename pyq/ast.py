@@ -147,6 +147,7 @@ class FunctionDefinition(Node):
     name: str
     parameters: list
     body: list
+    is_static: bool = False
     line: int | None = None
 
 
