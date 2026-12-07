@@ -1793,3 +1793,45 @@ afficher(rectangle.largeur)
 ```
 
 Si une propriété ne possède pas d'accesseur d'écriture, son affectation est refusée.
+
+
+# Assertions et fonctions numériques complémentaires
+
+## Vérifier une condition
+
+`affirmer(condition)` interrompt l'exécution avec une erreur si la condition est fausse. Un deuxième argument permet de personnaliser le message.
+
+    affirmer(2 + 2 == 4)
+    affirmer(age >= 0, "L'âge ne peut pas être négatif")
+
+## Parité d'un entier
+
+`est_pair()` et `est_impair()` vérifient si un entier est pair ou impair.
+
+    afficher(est_pair(8))
+    afficher(est_impair(7))
+
+Ces fonctions attendent un entier et refusent les nombres décimaux et les booléens.
+
+## Quotient et reste
+
+`quotient_reste(dividende, diviseur)` renvoie un tuple contenant le quotient de la division entière puis son reste.
+
+    afficher(quotient_reste(17, 5))
+
+Le diviseur ne peut pas être zéro.
+
+## Statistiques simples
+
+Les fonctions suivantes acceptent une collection parcourable non vide contenant uniquement des nombres :
+
+- `moyenne(collection)` calcule la moyenne arithmétique ;
+- `mediane(collection)` renvoie la valeur centrale après tri, ou la moyenne des deux valeurs centrales ;
+- `etendue(collection)` calcule la différence entre la plus grande et la plus petite valeur.
+
+    valeurs = [12, 4, 8, 6, 10]
+    afficher(moyenne(valeurs))
+    afficher(mediane(valeurs))
+    afficher(etendue(valeurs))
+
+Une collection vide ou contenant une valeur qui n'est pas numérique provoque une erreur d'exécution.
