@@ -203,9 +203,13 @@ class Interpreter:
     def execute_AttributeAssignment(self, node):
         target = self.execute(node.target)
         value = self.execute(node.value)
-        if not isinstance(target, Instance):
-            raise PyQRuntimeError("Un attribut ne peut être affecté que sur une instance", node)
-        target.attributes[node.name] = value
+        if isinstance(target, Instance):
+            target.attributes[node.name] = value
+            return value
+        if isinstance(target, ClassValue):
+            target.attributes[node.name] = value
+            return value
+        raise PyQRuntimeError("Un attribut ne peut être affecté que sur une instance ou une classe", node)
         return value
 
     def execute_ClassDefinition(self, node):
@@ -1205,6 +1209,32 @@ class Interpreter:
                         "decimal() ne peut pas convertir cette valeur",
                         node
                     ) from error
+
+        if node.name == "est_de":
+            if len(arguments) != 2 or named_arguments:
+                raise PyQRuntimeError("est_de() attend une instance et une classe", node)
+            instance, class_value = arguments
+            if not isinstance(instance, Instance) or not isinstance(class_value, ClassValue):
+                return False
+            current = instance.class_value
+            while current is not None:
+                if current is class_value:
+                    return True
+                current = current.base
+            return False
+
+        if node.name == "sous_classe":
+            if len(arguments) != 2 or named_arguments:
+                raise PyQRuntimeError("sous_classe() attend deux classes", node)
+            child, parent = arguments
+            if not isinstance(child, ClassValue) or not isinstance(parent, ClassValue):
+                return False
+            current = child.base
+            while current is not None:
+                if current is parent:
+                    return True
+                current = current.base
+            return False
 
         if node.name in (
             "est_nombre", "est_texte", "est_liste",
