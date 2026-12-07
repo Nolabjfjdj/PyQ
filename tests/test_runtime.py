@@ -228,6 +228,24 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(result, ["10", "14"])
 
+    def test_property_setters(self):
+        result = self.run_program(
+            "classe Rectangle:\n"
+            "    fonction initialiser(self, largeur):\n"
+            "        self._largeur = largeur\n"
+            "    propriete fonction largeur(self):\n"
+            "        retourner self._largeur\n"
+            "    definir propriete largeur(self, valeur):\n"
+            "        si valeur <= 0:\n"
+            "            lever \\"La largeur doit être positive\\"\n"
+            "        self._largeur = valeur\n"
+            "rectangle = Rectangle(4)\n"
+            "afficher(rectangle.largeur)\n"
+            "rectangle.largeur = 7\n"
+            "afficher(rectangle.largeur)\n"
+        )
+        self.assertEqual(result, ["4", "7"])
+
     def test_class_methods(self):
         result = self.run_program(
             "classe Personne:\n"
