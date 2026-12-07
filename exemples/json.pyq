@@ -1,0 +1,16 @@
+donnees = {
+    "nom": "PyQ",
+    "version": 1,
+    "actif": vrai,
+    "fonctionnalites": ["classes", "fonctions", "collections"]
+}
+
+contenu = json_texte(donnees, 4)
+afficher(contenu)
+
+recharge = lire_json_texte(contenu)
+afficher(recharge["nom"])
+
+écrire_json("donnees.json", donnees)
+fichier = lire_json("donnees.json")
+afficher(fichier["version"])
