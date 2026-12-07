@@ -1856,3 +1856,21 @@ PyQ propose plusieurs fonctions pour effectuer des calculs sur les entiers.
     afficher(nombres_premiers(30))
 
 Les fonctions qui attendent des entiers refusent les nombres décimaux et les booléens. `diviseurs(0)` est refusé, car zéro possède une infinité de diviseurs. `nombres_premiers(0)` et `nombres_premiers(1)` renvoient une liste vide.
+
+
+# Manipulation du JSON
+
+PyQ peut convertir des valeurs en JSON, lire du JSON depuis une chaîne et échanger des données avec des fichiers.
+
+- `json_texte(valeur)` convertit une valeur compatible en texte JSON. Une indentation facultative peut être fournie.
+- `lire_json_texte(texte)` analyse une chaîne JSON et renvoie la valeur correspondante.
+- `lire_json(chemin)` lit et analyse un fichier JSON UTF-8.
+- `écrire_json(chemin, valeur)` écrit une valeur dans un fichier JSON UTF-8. Une indentation facultative peut être fournie en troisième argument.
+
+    donnees = {"nom": "PyQ", "actif": vrai, "version": 1}
+    contenu = json_texte(donnees, 4)
+    afficher(lire_json_texte(contenu))
+    écrire_json("donnees.json", donnees)
+    recharge = lire_json("donnees.json")
+
+Les chaînes JSON invalides, les chemins illisibles et les valeurs non compatibles avec JSON produisent une erreur d'exécution. Les fichiers sont résolus par rapport au dossier de base du programme.
