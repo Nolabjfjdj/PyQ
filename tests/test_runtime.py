@@ -425,5 +425,19 @@ class PyQRuntimeTests(unittest.TestCase):
             self.assertTrue((Path(directory) / "documents").is_dir())
 
 
+    def test_collection_utilities(self):
+        result = self.run_program(
+            "afficher(zipper([1, 2, 3], [\\"a\\", \\"b\\"]))\\n"
+            "afficher(aplatir([[1, 2], [3], 4, (5, 6)]))\\n"
+            "afficher(regrouper([1, 2, 3, 4, 5], 2))\\n"
+            "afficher(premier([10, 20, 30]))\\n"
+            "afficher(dernier([10, 20, 30]))\\n"
+        )
+        self.assertEqual(
+            result,
+            ["[(1, 'a'), (2, 'b')]", "[1, 2, 3, 4, 5, 6]", "[[1, 2], [3, 4], [5]]", "10", "30"]
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
