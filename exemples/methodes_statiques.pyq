@@ -1,0 +1,11 @@
+classe Calcul:
+    statique fonction doubler(nombre):
+        retourner nombre * 2
+
+    statique fonction additionner(a, b):
+        retourner a + b
+
+calcul = Calcul()
+afficher(Calcul.doubler(5))
+afficher(calcul.doubler(7))
+afficher(Calcul.additionner(10, 20))
