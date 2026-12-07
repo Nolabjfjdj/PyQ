@@ -1630,7 +1630,7 @@ class Interpreter:
                     node
                 )
 
-            expected = 3 if node.name == "reduire" else 2
+            expected = 2
             if len(arguments) != expected:
                 raise PyQRuntimeError(
                     f"{node.name}() attend {expected} arguments",
