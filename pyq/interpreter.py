@@ -73,6 +73,7 @@ class Function:
         self.closure = closure
         self.defaults = defaults
         self.is_static = False
+        self.is_property = False
 
 
 class ClassValue:
@@ -215,7 +216,10 @@ class Interpreter:
             if node.name in target.attributes:
                 return target.attributes[node.name]
             try:
-                return target.class_value.find_attribute(node.name)
+                value = target.class_value.find_attribute(node.name)
+                if isinstance(value, Function) and value.is_property:
+                    return self.invoke_function(value, [target], node, method_owner=target.class_value.find_method_owner(node.name)[1], method_instance=target)
+                return value
             except KeyError:
                 raise PyQRuntimeError(f"Attribut inconnu : {node.name}", node)
         if isinstance(target, ClassValue):
@@ -2084,6 +2088,7 @@ class Interpreter:
             defaults
         )
         function.is_static = node.is_static
+        function.is_property = node.is_property
 
         self.environment.define(
             node.name,
