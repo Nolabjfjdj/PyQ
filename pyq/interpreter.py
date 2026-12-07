@@ -1999,6 +1999,66 @@ class Interpreter:
                 raise PyQRuntimeError(f"Impossible d'écrire le fichier JSON : {arguments[0]}", node) from error
             return None
 
+        if node.name == "chemin_existe":
+            if len(arguments) != 1 or named_arguments or not isinstance(arguments[0], str):
+                raise PyQRuntimeError("chemin_existe() attend un chemin sous forme de chaîne", node)
+            return (self.base_dir / arguments[0]).exists()
+
+        if node.name == "est_fichier":
+            if len(arguments) != 1 or named_arguments or not isinstance(arguments[0], str):
+                raise PyQRuntimeError("est_fichier() attend un chemin sous forme de chaîne", node)
+            return (self.base_dir / arguments[0]).is_file()
+
+        if node.name == "est_dossier":
+            if len(arguments) != 1 or named_arguments or not isinstance(arguments[0], str):
+                raise PyQRuntimeError("est_dossier() attend un chemin sous forme de chaîne", node)
+            return (self.base_dir / arguments[0]).is_dir()
+
+        if node.name == "creer_dossier":
+            if len(arguments) not in (1, 2) or named_arguments or not isinstance(arguments[0], str):
+                raise PyQRuntimeError("creer_dossier() attend un chemin et éventuellement un booléen", node)
+            parents = arguments[1] if len(arguments) == 2 else True
+            if not isinstance(parents, bool):
+                raise PyQRuntimeError("Le deuxième argument de creer_dossier() doit être un booléen", node)
+            try:
+                (self.base_dir / arguments[0]).mkdir(parents=parents, exist_ok=True)
+            except OSError as error:
+                raise PyQRuntimeError(f"Impossible de créer le dossier : {arguments[0]}", node) from error
+            return None
+
+        if node.name == "lister_fichiers":
+            if len(arguments) not in (0, 1) or named_arguments:
+                raise PyQRuntimeError("lister_fichiers() attend éventuellement un chemin", node)
+            directory = arguments[0] if arguments else "."
+            if not isinstance(directory, str):
+                raise PyQRuntimeError("Le chemin de lister_fichiers() doit être une chaîne", node)
+            try:
+                return sorted(item.name for item in (self.base_dir / directory).iterdir())
+            except OSError as error:
+                raise PyQRuntimeError(f"Impossible de lister le dossier : {directory}", node) from error
+
+        if node.name == "supprimer_fichier":
+            if len(arguments) != 1 or named_arguments or not isinstance(arguments[0], str):
+                raise PyQRuntimeError("supprimer_fichier() attend un chemin sous forme de chaîne", node)
+            path = self.base_dir / arguments[0]
+            try:
+                if not path.is_file():
+                    raise PyQRuntimeError(f"Fichier introuvable : {arguments[0]}", node)
+                path.unlink()
+            except OSError as error:
+                raise PyQRuntimeError(f"Impossible de supprimer le fichier : {arguments[0]}", node) from error
+            return None
+
+        if node.name in ("nom_fichier", "extension_fichier", "chemin_parent"):
+            if len(arguments) != 1 or named_arguments or not isinstance(arguments[0], str):
+                raise PyQRuntimeError(f"{node.name}() attend un chemin sous forme de chaîne", node)
+            path = Path(arguments[0])
+            if node.name == "nom_fichier":
+                return path.name
+            if node.name == "extension_fichier":
+                return path.suffix
+            return str(path.parent)
+
         if node.name == "lire_fichier":
             if len(arguments) != 1 or named_arguments:
                 raise PyQRuntimeError(
