@@ -92,7 +92,7 @@ PyQ prend actuellement en charge :
 - Vérification des types avec les fonctions `est_*`
 - Méthodes avancées de listes
 - Méthodes avancées de dictionnaires
-- Gestion des erreurs avec `essayer`, `sauf` et `enfin`
+- Assertions avec `affirmer()` et vérification de parité avec `est_pair()` et `est_impair()`\n- Calculs numériques `quotient_reste()`, `moyenne()`, `mediane()` et `etendue()`\n- Gestion des erreurs avec `essayer`, `sauf` et `enfin`
 - Messages d'erreur d'exécution avec numéro de ligne
 
 ## 📦 Installation
