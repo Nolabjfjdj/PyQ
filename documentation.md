@@ -1705,4 +1705,6 @@ Les fonctions `type_de()`, `est_classe()` et `est_instance()` permettent égalem
 
 Les attributs de classe peuvent être lus et modifiés avec `NomDeClasse.attribut`.
 
-La prise en charge actuelle couvre les classes simples, les instances, les méthodes et l'héritage simple. Les mécanismes avancés comme `super()`, les propriétés, les méthodes statiques et les métaclasses ne sont pas encore pris en charge.
+Une méthode redéfinie peut appeler l'implémentation héritée avec `super().nom_de_methode()`. Cette fonction est réservée aux méthodes d'instance d'une classe qui possède une classe parente.
+
+La prise en charge actuelle couvre les classes simples, les instances, les méthodes, les attributs de classe, les constructeurs et l'héritage simple. Les propriétés, les méthodes statiques et les métaclasses ne sont pas encore prises en charge.
