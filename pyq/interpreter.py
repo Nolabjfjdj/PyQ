@@ -113,6 +113,17 @@ class SuperProxy:
         self.class_value = class_value
 
 
+class PyQIterator:
+    def __init__(self, iterable):
+        self.iterator = iter(iterable)
+
+    def __iter__(self):
+        return self
+
+    def __next__(self):
+        return next(self.iterator)
+
+
 class Environment:
     def __init__(self, parent=None):
         self.values = {}
@@ -1107,6 +1118,40 @@ class Interpreter:
 
         arguments = positional_arguments
 
+        if node.name == "iterer":
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError("iterer() attend exactement une collection", node)
+            try:
+                return PyQIterator(arguments[0])
+            except TypeError as error:
+                raise PyQRuntimeError("Cette valeur ne peut pas être parcourue", node) from error
+
+        if node.name == "suivant":
+            if named_arguments or len(arguments) not in (1, 2):
+                raise PyQRuntimeError("suivant() attend un itérateur et éventuellement une valeur par défaut", node)
+            if not isinstance(arguments[0], PyQIterator):
+                raise PyQRuntimeError("suivant() attend un itérateur créé avec iterer()", node)
+            try:
+                return next(arguments[0])
+            except StopIteration:
+                if len(arguments) == 2:
+                    return arguments[1]
+                raise PyQRuntimeError("L'itérateur est épuisé", node)
+
+        if node.name == "est_iterateur":
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError("est_iterateur() attend exactement une valeur", node)
+            return isinstance(arguments[0], PyQIterator)
+
+        if node.name == "est_parcourable":
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError("est_parcourable() attend exactement une valeur", node)
+            try:
+                iter(arguments[0])
+                return True
+            except TypeError:
+                return False
+
         if node.name in ("liste", "tuple", "dictionnaire", "enumerer", "trier", "inverser"):
             if named_arguments:
                 raise PyQRuntimeError(
@@ -1224,6 +1269,8 @@ class Interpreter:
                     return "classe"
                 if isinstance(value, Instance):
                     return "instance"
+                if isinstance(value, PyQIterator):
+                    return "iterateur"
                 return "objet"
 
             if node.name == "entier":
