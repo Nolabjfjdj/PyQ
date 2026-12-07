@@ -139,6 +139,17 @@ class Parser:
                 self.parse_function_definition(is_static=True),
                 token.position
             )
+        if token.value == "definir":
+            self.advance()
+            if self.current().type != "IDENTIFIER" or self.current().value != "propriete":
+                self.error("'definir' doit précéder 'propriete'")
+            self.advance()
+            property_name = self.expect("IDENTIFIER").value
+            return self.mark_line(
+                self.parse_property_setter(property_name),
+                token.position
+            )
+
         if token.value == "propriete":
             self.advance()
             if self.current().type != "IDENTIFIER" or self.current().value != "fonction":
@@ -349,6 +360,45 @@ class Parser:
             is_static=is_static,
             is_property=is_property,
             is_classmethod=is_classmethod
+        )
+
+    def parse_property_setter(self, property_name):
+        self.expect("LPAREN")
+        parameters = []
+        default_found = False
+
+        if self.current().type != "RPAREN":
+            while True:
+                parameter = self.expect("IDENTIFIER").value
+                default_value = None
+                if self.current().type == "EQUALS":
+                    self.advance()
+                    default_value = self.parse_expression()
+                    default_found = True
+                elif default_found:
+                    self.error("Paramètre sans valeur par défaut après un paramètre avec valeur par défaut")
+                parameters.append((parameter, default_value))
+                if self.current().type != "COMMA":
+                    break
+                self.advance()
+
+        self.expect("RPAREN")
+        self.expect("COLON")
+        self.expect("NEWLINE")
+        self.expect("INDENT")
+        body = []
+        self.skip_newlines()
+        while self.current().type not in ("DEDENT", "EOF"):
+            body.append(self.parse_statement())
+            self.skip_newlines()
+        if self.current().type == "DEDENT":
+            self.advance()
+
+        return FunctionDefinition(
+            "__set_" + property_name,
+            parameters,
+            body,
+            property_name=property_name
         )
 
     def parse_return(self):
