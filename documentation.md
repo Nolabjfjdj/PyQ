@@ -1701,6 +1701,8 @@ Une classe dérivée récupère les méthodes et attributs de sa classe parente.
 
 Les attributs d'instance peuvent être créés et modifiés avec `self.nom` dans une méthode ou avec `objet.nom` depuis le programme.
 
-Les fonctions `type_de()`, `est_classe()` et `est_instance()` permettent également d'identifier ces valeurs.
+Les fonctions `type_de()`, `est_classe()` et `est_instance()` permettent également d'identifier ces valeurs. `est_de(objet, classe)` vérifie si une instance appartient à une classe ou à l'une de ses classes parentes. `sous_classe(classe, parent)` vérifie une relation d'héritage.
+
+Les attributs de classe peuvent être lus et modifiés avec `NomDeClasse.attribut`.
 
 La prise en charge actuelle couvre les classes simples, les instances, les méthodes et l'héritage simple. Les mécanismes avancés comme `super()`, les propriétés, les méthodes statiques et les métaclasses ne sont pas encore pris en charge.
