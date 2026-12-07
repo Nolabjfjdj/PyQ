@@ -1723,7 +1723,7 @@ rectangle = Rectangle(4, 5)
 afficher(rectangle.aire)
 ```
 
-Les propriétés actuelles sont en lecture seule. Les accesseurs d'écriture ne sont pas encore disponibles.
+Une propriété peut également être modifiée en définissant un accesseur avec `definir propriete nom(self, valeur)`. L'accesseur reçoit l'instance et la nouvelle valeur. Il peut valider cette valeur ou lever une erreur avant de modifier les attributs internes.
 
 ## Méthodes statiques
 
@@ -1770,3 +1770,26 @@ afficher(personne.nom)
 ```
 
 Une méthode de classe peut être appelée depuis la classe ou depuis une instance. Lorsqu'elle est héritée, elle reçoit la classe réellement utilisée pour l'appel, ce qui permet notamment de créer des instances de la classe dérivée.
+
+
+## Exemple de propriété modifiable
+
+```
+classe Rectangle:
+    fonction initialiser(self, largeur):
+        self._largeur = largeur
+
+    propriete fonction largeur(self):
+        retourner self._largeur
+
+    definir propriete largeur(self, valeur):
+        si valeur <= 0:
+            lever "La largeur doit être positive"
+        self._largeur = valeur
+
+rectangle = Rectangle(4)
+rectangle.largeur = 8
+afficher(rectangle.largeur)
+```
+
+Si une propriété ne possède pas d'accesseur d'écriture, son affectation est refusée.
