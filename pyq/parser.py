@@ -149,6 +149,16 @@ class Parser:
             )
 
         if token.value == "classe":
+            if (
+                self.position + 1 < len(self.tokens)
+                and self.tokens[self.position + 1].type == "IDENTIFIER"
+                and self.tokens[self.position + 1].value == "fonction"
+            ):
+                self.advance()
+                return self.mark_line(
+                    self.parse_function_definition(is_classmethod=True),
+                    token.position
+                )
             return self.mark_line(
                 self.parse_class_definition(),
                 token.position
@@ -285,7 +295,7 @@ class Parser:
 
         return ImportStatement(path)
 
-    def parse_function_definition(self, is_static=False, is_property=False):
+    def parse_function_definition(self, is_static=False, is_property=False, is_classmethod=False):
         self.expect("IDENTIFIER")
 
         name = self.expect("IDENTIFIER").value
@@ -337,7 +347,8 @@ class Parser:
             parameters,
             body,
             is_static=is_static,
-            is_property=is_property
+            is_property=is_property,
+            is_classmethod=is_classmethod
         )
 
     def parse_return(self):
