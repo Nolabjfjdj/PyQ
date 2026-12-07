@@ -1,0 +1,17 @@
+classe Animal:
+    fonction initialiser(self, nom):
+        self.nom = nom
+    fonction parler(self):
+        retourner "Bonjour " + self.nom
+
+classe Chien(Animal):
+    fonction parler(self):
+        retourner "Wouf " + self.nom
+
+animal = Animal("Milo")
+chien = Chien("Rex")
+chien.age = 3
+
+afficher(animal.parler())
+afficher(chien.parler())
+afficher(chien.age)
