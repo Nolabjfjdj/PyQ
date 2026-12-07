@@ -81,6 +81,7 @@ PyQ prend actuellement en charge :
 - Appels aux méthodes parentes avec `super()`
 - Méthodes statiques sans paramètre `self` automatique
 - Itérateurs avec `iterer()` et `suivant()`
+- Propriétés calculées en lecture seule
 - Fonctions d'ordre supérieur `transformer()`, `filtrer()`, `reduire()` et `appliquer()`
 - Commentaires avec `#`
 - Ensembles avec suppression automatique des doublons
