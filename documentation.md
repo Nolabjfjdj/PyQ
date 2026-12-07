@@ -1835,3 +1835,24 @@ Les fonctions suivantes acceptent une collection parcourable non vide contenant 
     afficher(etendue(valeurs))
 
 Une collection vide ou contenant une valeur qui n'est pas numérique provoque une erreur d'exécution.
+
+
+# Fonctions de théorie des nombres
+
+PyQ propose plusieurs fonctions pour effectuer des calculs sur les entiers.
+
+- `pgcd(a, b)` renvoie le plus grand commun diviseur de deux entiers.
+- `ppcm(a, b)` renvoie le plus petit commun multiple.
+- `puissance_modulaire(base, exposant, modulo)` calcule une puissance avec réduction modulo.
+- `est_premier(n)` indique si un entier est premier.
+- `diviseurs(n)` renvoie la liste triée des diviseurs positifs d'un entier strictement positif.
+- `nombres_premiers(limite)` renvoie les nombres premiers inférieurs ou égaux à la limite.
+
+    afficher(pgcd(48, 18))
+    afficher(ppcm(12, 18))
+    afficher(puissance_modulaire(2, 10, 1000))
+    afficher(est_premier(29))
+    afficher(diviseurs(36))
+    afficher(nombres_premiers(30))
+
+Les fonctions qui attendent des entiers refusent les nombres décimaux et les booléens. `diviseurs(0)` est refusé, car zéro possède une infinité de diviseurs. `nombres_premiers(0)` et `nombres_premiers(1)` renvoient une liste vide.
