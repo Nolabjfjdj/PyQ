@@ -88,6 +88,15 @@ class PyQRuntimeTests(unittest.TestCase):
             ["[2, 4, 6]", "[2, 4]", "10", "10", "vrai", "vrai"]
         )
 
+    def test_anonymous_functions(self):
+        result = self.run_program(
+            "afficher(transformer(anonyme(x): x * 3, [1, 2, 3]))\n"
+            "afficher(filtrer(anonyme(x): x > 1, [1, 2, 3]))\n"
+            "afficher(appliquer(anonyme(x): x + 4, 3))\n"
+            "afficher(est_fonction(anonyme(x): x)))\n"
+        )
+        self.assertEqual(result, ["[3, 6, 9]", "[2, 3]", "7", "vrai"])
+
     def test_named_arguments_after_invocation_refactor(self):
         result = self.run_program(
             "fonction saluer(nom, message=\"Salut\"):\n"
