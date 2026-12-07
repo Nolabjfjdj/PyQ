@@ -189,6 +189,21 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(result, ["Bonjour Milo", "Wouf Rex", "3", "vrai", "vrai", "vrai", "instance", "canidé", "vrai", "vrai", "vrai", "faux"])
 
+    def test_class_constructor_named_and_default_arguments(self):
+        result = self.run_program(
+            "classe Profil:\n"
+            "    fonction initialiser(self, nom, actif=vrai):\n"
+            "        self.nom = nom\n"
+            "        self.actif = actif\n"
+            "profil = Profil(nom=\"PyQ\")\n"
+            "afficher(profil.nom)\n"
+            "afficher(profil.actif)\n"
+            "autre = Profil(actif=faux, nom=\"Projet\")\n"
+            "afficher(autre.nom)\n"
+            "afficher(autre.actif)\n"
+        )
+        self.assertEqual(result, ["PyQ", "vrai", "Projet", "faux"])
+
     def test_list_and_dictionary_methods(self):
         result = self.run_program(
             "liste = [3, 1, 2]\n"
