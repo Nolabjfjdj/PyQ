@@ -1,0 +1,14 @@
+creer_dossier("projet")
+écrire_fichier("projet/message.txt", "Bonjour depuis PyQ")
+
+afficher(chemin_existe("projet/message.txt"))
+afficher(est_fichier("projet/message.txt"))
+afficher(est_dossier("projet"))
+afficher(lister_fichiers("projet"))
+
+afficher(nom_fichier("projet/message.txt"))
+afficher(extension_fichier("projet/message.txt"))
+afficher(chemin_parent("projet/message.txt"))
+
+contenu = lire_fichier("projet/message.txt")
+afficher(contenu)
