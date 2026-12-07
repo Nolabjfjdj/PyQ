@@ -93,7 +93,7 @@ class PyQRuntimeTests(unittest.TestCase):
             "afficher(transformer(anonyme(x): x * 3, [1, 2, 3]))\n"
             "afficher(filtrer(anonyme(x): x > 1, [1, 2, 3]))\n"
             "afficher(appliquer(anonyme(x): x + 4, 3))\n"
-            "afficher(est_fonction(anonyme(x): x)))\n"
+            "afficher(est_fonction(anonyme(x): x))\n"
         )
         self.assertEqual(result, ["[3, 6, 9]", "[2, 3]", "7", "vrai"])
 
