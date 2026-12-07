@@ -240,6 +240,19 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(result, ["vrai", "vrai", "10", "20", "fini", "iterateur"])
 
+    def test_computed_properties(self):
+        result = self.run_program(
+            "classe Rectangle:\n"
+            "    fonction initialiser(self, largeur, hauteur):\n"
+            "        self.largeur = largeur\n"
+            "        self.hauteur = hauteur\n"
+            "    propriete fonction aire(self):\n"
+            "        retourner self.largeur * self.hauteur\n"
+            "rectangle = Rectangle(4, 5)\n"
+            "afficher(rectangle.aire)\n"
+        )
+        self.assertEqual(result, ["20"])
+
     def test_list_and_dictionary_methods(self):
         result = self.run_program(
             "liste = [3, 1, 2]\n"
