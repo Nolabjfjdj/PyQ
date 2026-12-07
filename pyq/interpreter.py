@@ -1178,6 +1178,10 @@ class Interpreter:
                     return "dictionnaire"
                 if isinstance(value, set):
                     return "ensemble"
+                if isinstance(value, ClassValue):
+                    return "classe"
+                if isinstance(value, Instance):
+                    return "instance"
                 return "objet"
 
             if node.name == "entier":
@@ -1205,7 +1209,8 @@ class Interpreter:
         if node.name in (
             "est_nombre", "est_texte", "est_liste",
             "est_tuple", "est_dictionnaire", "est_booleen",
-            "est_nul", "est_ensemble", "est_fonction"
+            "est_nul", "est_ensemble", "est_fonction",
+            "est_classe", "est_instance"
         ):
             if len(arguments) != 1 or named_arguments:
                 raise PyQRuntimeError(
@@ -1231,7 +1236,11 @@ class Interpreter:
                 return value is None
             if node.name == "est_ensemble":
                 return isinstance(value, set)
-            return isinstance(value, Function)
+            if node.name == "est_fonction":
+                return isinstance(value, Function)
+            if node.name == "est_classe":
+                return isinstance(value, ClassValue)
+            return isinstance(value, Instance)
 
         if node.name == "puissance":
             if len(arguments) != 2 or named_arguments:
