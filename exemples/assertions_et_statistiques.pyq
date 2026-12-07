@@ -1,0 +1,10 @@
+affirmer(2 + 2 == 4, "Le calcul est incorrect")
+
+nombres = [12, 4, 8, 6, 10]
+
+afficher(est_pair(12))
+afficher(est_impair(7))
+afficher(quotient_reste(17, 5))
+afficher(moyenne(nombres))
+afficher(mediane(nombres))
+afficher(etendue(nombres))
