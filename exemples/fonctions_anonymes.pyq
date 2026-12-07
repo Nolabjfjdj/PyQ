@@ -1,0 +1,7 @@
+afficher(transformer(anonyme(nombre): nombre * 2, [1, 2, 3, 4]))
+
+afficher(filtrer(anonyme(nombre): nombre > 2, [1, 2, 3, 4]))
+
+afficher(appliquer(anonyme(nombre): nombre ** 2, 5))
+
+afficher(reduire(anonyme(total, valeur): total + valeur, [1, 2, 3, 4]))
