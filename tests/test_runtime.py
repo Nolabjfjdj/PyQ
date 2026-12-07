@@ -306,5 +306,31 @@ class PyQRuntimeTests(unittest.TestCase):
         self.assertEqual(result, ["[1, 2, 3]", "PyQ", "[nom]"])
 
 
+    def test_assertions_and_numeric_helpers(self):
+        result = self.run_program(
+            "affirmer(2 + 2 == 4)\\n"
+            "afficher(est_pair(8))\\n"
+            "afficher(est_impair(7))\\n"
+            "afficher(quotient_reste(17, 5))\\n"
+            "afficher(moyenne([2, 4, 6]))\\n"
+            "afficher(mediane([9, 1, 5]))\\n"
+            "afficher(mediane([1, 2, 3, 4]))\\n"
+            "afficher(etendue([2, 8, 4]))\\n"
+        )
+        self.assertEqual(
+            result,
+            ["vrai", "vrai", "(3, 2)", "4", "5", "2.5", "6"]
+        )
+
+    def test_assertion_failure_message(self):
+        output = io.StringIO()
+        interpreter = Interpreter()
+        with contextlib.redirect_stdout(output):
+            tokens = Lexer('affirmer(faux, "échec attendu")\\n').tokenize()
+            program = Parser(tokens).parse()
+            with self.assertRaisesRegex(Exception, "échec attendu"):
+                interpreter.execute(program)
+
+
 if __name__ == "__main__":
     unittest.main()
