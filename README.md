@@ -78,6 +78,7 @@ PyQ prend actuellement en charge :
 - Attributs d'objets et méthodes d'instance
 - Héritage simple et redéfinition de méthodes
 - Attributs de classe et inspection des relations d'héritage
+- Appels aux méthodes parentes avec `super()`
 - Fonctions d'ordre supérieur `transformer()`, `filtrer()`, `reduire()` et `appliquer()`
 - Commentaires avec `#`
 - Ensembles avec suppression automatique des doublons
