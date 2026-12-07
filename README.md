@@ -208,6 +208,7 @@ La documentation contient notamment :
     │   ├── methodes_chaines.pyq
     │   ├── essayer_sauf_enfin.pyq
     │   ├── methodes_de_classe.pyq
+    │   ├── proprietes_modifiables.pyq
     │   └── stress_test.pyq
     └── pyq/
         ├── __init__.py
