@@ -217,6 +217,17 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(result, ["Un son puis Wouf"])
 
+    def test_static_methods(self):
+        result = self.run_program(
+            "classe Calcul:\n"
+            "    statique fonction doubler(nombre):\n"
+            "        retourner nombre * 2\n"
+            "calcul = Calcul()\n"
+            "afficher(Calcul.doubler(5))\n"
+            "afficher(calcul.doubler(7))\n"
+        )
+        self.assertEqual(result, ["10", "14"])
+
     def test_list_and_dictionary_methods(self):
         result = self.run_program(
             "liste = [3, 1, 2]\n"
