@@ -1777,6 +1777,60 @@ class Interpreter:
                 arguments[2]
             )
 
+        if node.name == "zipper":
+            if len(arguments) < 2 or named_arguments:
+                raise PyQRuntimeError("zipper() attend au moins deux collections", node)
+            try:
+                return [tuple(items) for items in zip(*arguments)]
+            except TypeError as error:
+                raise PyQRuntimeError("Chaque argument de zipper() doit être parcourable", node) from error
+
+        if node.name == "aplatir":
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError("aplatir() attend une collection", node)
+            try:
+                values = list(arguments[0])
+            except TypeError as error:
+                raise PyQRuntimeError("aplatir() attend une collection parcourable", node) from error
+            result = []
+            for value in values:
+                if isinstance(value, (list, tuple)):
+                    result.extend(value)
+                else:
+                    result.append(value)
+            return result
+
+        if node.name == "regrouper":
+            if len(arguments) != 2 or named_arguments:
+                raise PyQRuntimeError("regrouper() attend une collection et une taille", node)
+            try:
+                values = list(arguments[0])
+            except TypeError as error:
+                raise PyQRuntimeError("Le premier argument de regrouper() doit être parcourable", node) from error
+            size = arguments[1]
+            if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+                raise PyQRuntimeError("La taille de regrouper() doit être un entier strictement positif", node)
+            return [values[index:index + size] for index in range(0, len(values), size)]
+
+        if node.name == "premier":
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError("premier() attend une collection", node)
+            try:
+                return next(iter(arguments[0]))
+            except (TypeError, StopIteration) as error:
+                raise PyQRuntimeError("premier() attend une collection non vide", node) from error
+
+        if node.name == "dernier":
+            if len(arguments) != 1 or named_arguments:
+                raise PyQRuntimeError("dernier() attend une collection", node)
+            try:
+                values = list(arguments[0])
+            except TypeError as error:
+                raise PyQRuntimeError("dernier() attend une collection parcourable", node) from error
+            if not values:
+                raise PyQRuntimeError("dernier() attend une collection non vide", node)
+            return values[-1]
+
         if node.name == "aleatoire":
             if arguments or named_arguments:
                 raise PyQRuntimeError("aleatoire() n'attend aucun argument", node)
