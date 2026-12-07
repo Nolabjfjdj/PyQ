@@ -1,6 +1,9 @@
 from .ast import (
     Program,
     LambdaExpression,
+    ClassDefinition,
+    AttributeAccess,
+    AttributeAssignment,
     StringLiteral,
     NumberLiteral,
     BooleanLiteral,
@@ -128,6 +131,12 @@ class Parser:
                 token.position
             )
 
+        if token.value == "classe":
+            return self.mark_line(
+                self.parse_class_definition(),
+                token.position
+            )
+
         if token.value == "retourner":
             return self.mark_line(
                 self.parse_return(),
@@ -180,7 +189,15 @@ class Parser:
 
         next_token = self.tokens[self.position + 1]
 
-        if next_token.type == "EQUALS":
+        if (
+            next_token.type == "DOT"
+            and self.position + 3 < len(self.tokens)
+            and self.tokens[self.position + 2].type == "IDENTIFIER"
+            and self.tokens[self.position + 3].type == "EQUALS"
+        ):
+            statement = self.parse_attribute_assignment()
+
+        elif next_token.type == "EQUALS":
             statement = self.parse_assignment()
 
         elif next_token.type in (
@@ -206,6 +223,40 @@ class Parser:
             statement,
             token.position
         )
+
+    def parse_class_definition(self):
+        token = self.expect("IDENTIFIER")
+        name = self.expect("IDENTIFIER").value
+        base = None
+
+        if self.current().type == "LPAREN":
+            self.advance()
+            if self.current().type != "RPAREN":
+                base = self.parse_expression()
+            self.expect("RPAREN")
+
+        self.expect("COLON")
+        self.expect("NEWLINE")
+        self.expect("INDENT")
+        body = []
+        self.skip_newlines()
+
+        while self.current().type not in ("DEDENT", "EOF"):
+            body.append(self.parse_statement())
+            self.skip_newlines()
+
+        if self.current().type == "DEDENT":
+            self.advance()
+
+        return ClassDefinition(name, base, body, line=token.position)
+
+    def parse_attribute_assignment(self):
+        target = Identifier(self.expect("IDENTIFIER").value)
+        self.expect("DOT")
+        name = self.expect("IDENTIFIER").value
+        self.expect("EQUALS")
+        value = self.parse_expression()
+        return AttributeAssignment(target, name, value)
 
     def parse_import(self):
         self.expect("IDENTIFIER")
@@ -1059,30 +1110,21 @@ class Parser:
 
             if self.current().type == "DOT":
                 token = self.advance()
-
                 name = self.expect("IDENTIFIER").value
 
-                self.expect("LPAREN")
-
-                arguments = []
-
-                if self.current().type != "RPAREN":
-                    while True:
-                        arguments.append(self.parse_expression())
-
-                        if self.current().type != "COMMA":
-                            break
-
-                        self.advance()
-
-                self.expect("RPAREN")
-
-                expression = MethodCall(
-                    expression,
-                    name,
-                    arguments,
-                    line=token.position
-                )
+                if self.current().type == "LPAREN":
+                    self.advance()
+                    arguments = []
+                    if self.current().type != "RPAREN":
+                        while True:
+                            arguments.append(self.parse_expression())
+                            if self.current().type != "COMMA":
+                                break
+                            self.advance()
+                    self.expect("RPAREN")
+                    expression = MethodCall(expression, name, arguments, line=token.position)
+                else:
+                    expression = AttributeAccess(expression, name, line=token.position)
 
                 continue
 
