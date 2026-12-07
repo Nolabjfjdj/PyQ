@@ -149,6 +149,7 @@ class FunctionDefinition(Node):
     body: list
     is_static: bool = False
     is_property: bool = False
+    is_classmethod: bool = False
     line: int | None = None
 
 
