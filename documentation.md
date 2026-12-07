@@ -1944,3 +1944,33 @@ PyQ propose plusieurs fonctions pour combiner et organiser des collections.
     afficher(dernier([10, 20, 30]))
 
 Les collections doivent être parcourables. `premier()` et `dernier()` refusent les collections vides, et la taille de `regrouper()` doit être un entier strictement positif.
+
+
+# Dates et heures
+
+PyQ propose des fonctions natives pour obtenir la date et l'heure actuelles et manipuler des dates.
+
+## Date et heure actuelles
+
+- `date_actuelle()` renvoie la date au format ISO `AAAA-MM-JJ`.
+- `heure_actuelle()` renvoie l'heure au format `HH:MM:SS`.
+- `date_heure_actuelle()` renvoie la date et l'heure au format ISO.
+
+## Conversion et formatage
+
+`formater_date(date_iso, format)` convertit une date ISO vers un format personnalisé avec les directives de formatage de date de Python.
+
+`date_depuis_texte(texte, format)` analyse un texte selon un format donné et renvoie une date au format ISO avec l'heure.
+
+    afficher(formater_date("2024-12-25", "%d/%m/%Y"))
+    afficher(date_depuis_texte("25/12/2024", "%d/%m/%Y"))
+
+## Calculs
+
+- `ajouter_jours(date_iso, nombre)` ajoute ou retire un nombre entier de jours.
+- `difference_jours(date1, date2)` renvoie le nombre de jours entre deux dates. Le résultat est positif si la deuxième date est postérieure à la première.
+
+    afficher(ajouter_jours("2024-02-28", 2))
+    afficher(difference_jours("2024-01-01", "2024-01-31"))
+
+Les fonctions de calcul attendent des dates au format ISO `AAAA-MM-JJ`. Les dates impossibles et les formats invalides provoquent une erreur d'exécution.
