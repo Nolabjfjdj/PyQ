@@ -1,3 +1,4 @@
+import json
 import math
 from pathlib import Path
 
@@ -1915,6 +1916,51 @@ class Interpreter:
                 return input(arguments[0])
             except EOFError:
                 return ""
+
+        if node.name == "json_texte":
+            if named_arguments or len(arguments) not in (1, 2):
+                raise PyQRuntimeError("json_texte() attend une valeur et éventuellement une indentation", node)
+            indent = arguments[1] if len(arguments) == 2 else None
+            if indent is not None and (not isinstance(indent, int) or isinstance(indent, bool) or indent < 0):
+                raise PyQRuntimeError("L'indentation de json_texte() doit être un entier positif ou nul", node)
+            try:
+                return json.dumps(arguments[0], ensure_ascii=False, indent=indent)
+            except (TypeError, ValueError) as error:
+                raise PyQRuntimeError("Cette valeur ne peut pas être convertie en JSON", node) from error
+
+        if node.name == "lire_json_texte":
+            if len(arguments) != 1 or named_arguments or not isinstance(arguments[0], str):
+                raise PyQRuntimeError("lire_json_texte() attend une chaîne JSON", node)
+            try:
+                return json.loads(arguments[0])
+            except (json.JSONDecodeError, TypeError) as error:
+                raise PyQRuntimeError("Le texte fourni ne contient pas un JSON valide", node) from error
+
+        if node.name == "lire_json":
+            if len(arguments) != 1 or named_arguments or not isinstance(arguments[0], str):
+                raise PyQRuntimeError("lire_json() attend un chemin sous forme de chaîne", node)
+            path = self.base_dir / arguments[0]
+            try:
+                return json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as error:
+                raise PyQRuntimeError(f"Impossible de lire un fichier JSON valide : {arguments[0]}", node) from error
+
+        if node.name == "écrire_json":
+            if named_arguments or len(arguments) not in (2, 3):
+                raise PyQRuntimeError("écrire_json() attend un chemin, une valeur et éventuellement une indentation", node)
+            if not isinstance(arguments[0], str):
+                raise PyQRuntimeError("écrire_json() attend un chemin sous forme de chaîne", node)
+            indent = arguments[2] if len(arguments) == 3 else 4
+            if not isinstance(indent, int) or isinstance(indent, bool) or indent < 0:
+                raise PyQRuntimeError("L'indentation de écrire_json() doit être un entier positif ou nul", node)
+            try:
+                serialized = json.dumps(arguments[1], ensure_ascii=False, indent=indent)
+                path = self.base_dir / arguments[0]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(serialized, encoding="utf-8")
+            except (OSError, TypeError, ValueError) as error:
+                raise PyQRuntimeError(f"Impossible d'écrire le fichier JSON : {arguments[0]}", node) from error
+            return None
 
         if node.name == "lire_fichier":
             if len(arguments) != 1 or named_arguments:
