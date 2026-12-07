@@ -1,4 +1,5 @@
 import json
+from datetime import date, datetime, timedelta
 import math
 import random
 from pathlib import Path
@@ -2052,6 +2053,53 @@ class Interpreter:
             except (OSError, TypeError, ValueError) as error:
                 raise PyQRuntimeError(f"Impossible d'écrire le fichier JSON : {arguments[0]}", node) from error
             return None
+
+        if node.name in ("date_actuelle", "heure_actuelle", "date_heure_actuelle"):
+            if arguments or named_arguments:
+                raise PyQRuntimeError(f"{node.name}() n'attend aucun argument", node)
+            current = datetime.now()
+            if node.name == "date_actuelle":
+                return current.date().isoformat()
+            if node.name == "heure_actuelle":
+                return current.time().isoformat(timespec="seconds")
+            return current.isoformat(timespec="seconds")
+
+        if node.name == "formater_date":
+            if len(arguments) != 2 or named_arguments or not all(isinstance(value, str) for value in arguments):
+                raise PyQRuntimeError("formater_date() attend une date ISO et un format", node)
+            try:
+                value = datetime.fromisoformat(arguments[0])
+                return value.strftime(arguments[1])
+            except ValueError as error:
+                raise PyQRuntimeError("Date ou format invalide dans formater_date()", node) from error
+
+        if node.name == "date_depuis_texte":
+            if len(arguments) != 2 or named_arguments or not all(isinstance(value, str) for value in arguments):
+                raise PyQRuntimeError("date_depuis_texte() attend un texte et son format", node)
+            try:
+                return datetime.strptime(arguments[0], arguments[1]).isoformat()
+            except ValueError as error:
+                raise PyQRuntimeError("Le texte ne correspond pas au format de date indiqué", node) from error
+
+        if node.name in ("ajouter_jours", "difference_jours"):
+            expected = 2
+            if len(arguments) != expected or named_arguments:
+                raise PyQRuntimeError(f"{node.name}() attend deux arguments", node)
+            if not isinstance(arguments[0], str):
+                raise PyQRuntimeError(f"Le premier argument de {node.name}() doit être une date ISO", node)
+            try:
+                first_date = date.fromisoformat(arguments[0])
+                if node.name == "ajouter_jours":
+                    days = arguments[1]
+                    if not isinstance(days, int) or isinstance(days, bool):
+                        raise PyQRuntimeError("Le nombre de jours doit être un entier", node)
+                    return (first_date + timedelta(days=days)).isoformat()
+                if not isinstance(arguments[1], str):
+                    raise PyQRuntimeError("Le deuxième argument de difference_jours() doit être une date ISO", node)
+                second_date = date.fromisoformat(arguments[1])
+                return (second_date - first_date).days
+            except ValueError as error:
+                raise PyQRuntimeError("Date invalide : utilisez le format AAAA-MM-JJ", node) from error
 
         if node.name == "chemin_existe":
             if len(arguments) != 1 or named_arguments or not isinstance(arguments[0], str):
