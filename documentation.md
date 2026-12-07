@@ -1660,3 +1660,45 @@ Les fonctions anonymes peuvent être passées à `transformer()`, `filtrer()`, `
 
     afficher(transformer(anonyme(x): x * 2, [1, 2, 3]))
     afficher(filtrer(anonyme(x): x > 1, [1, 2, 3]))
+
+
+# Classes et programmation orientée objet
+
+PyQ permet de définir des classes avec le mot-clé `classe`, de créer des instances, d'ajouter des attributs et de définir des méthodes.
+
+```
+classe Personne:
+    fonction initialiser(self, nom):
+        self.nom = nom
+    fonction saluer(self):
+        retourner "Bonjour " + self.nom
+
+personne = Personne("Nolan")
+afficher(personne.saluer())
+```
+
+Le paramètre `self` représente l'instance utilisée pour appeler la méthode. La méthode `initialiser` est appelée automatiquement lors de la création d'une instance. Le nom `__init__` est également reconnu.
+
+## Héritage
+
+Une classe peut hériter d'une autre classe en indiquant son nom entre parenthèses.
+
+```
+classe Animal:
+    fonction parler(self):
+        retourner "Un son"
+
+classe Chien(Animal):
+    fonction aboyer(self):
+        retourner "Wouf"
+
+chien = Chien()
+afficher(chien.parler())
+afficher(chien.aboyer())
+```
+
+Une classe dérivée récupère les méthodes et attributs de sa classe parente. Une méthode définie dans la classe dérivée remplace la méthode héritée portant le même nom.
+
+Les attributs d'instance peuvent être créés et modifiés avec `self.nom` dans une méthode ou avec `objet.nom` depuis le programme.
+
+La prise en charge actuelle couvre les classes simples, les instances, les méthodes et l'héritage simple. Les mécanismes avancés comme `super()`, les propriétés, les méthodes statiques et les métaclasses ne sont pas encore pris en charge.
