@@ -1891,3 +1891,37 @@ PyQ fournit quatre fonctions pour produire des valeurs ou réorganiser une colle
     afficher(melanger([1, 2, 3, 4, 5]))
 
 `aleatoire_entier()` attend deux entiers et la borne minimale ne peut pas dépasser la borne maximale. `choisir()` et `melanger()` attendent une valeur parcourable ; choisir dans une collection vide provoque une erreur.
+
+
+# Gestion des fichiers et dossiers
+
+Les chemins relatifs utilisés par ces fonctions sont résolus depuis le dossier de base du programme.
+
+## Vérifier un chemin
+
+- `chemin_existe(chemin)` indique si le chemin existe.
+- `est_fichier(chemin)` vérifie qu'il s'agit d'un fichier.
+- `est_dossier(chemin)` vérifie qu'il s'agit d'un dossier.
+
+## Créer et lister des dossiers
+
+`creer_dossier(chemin)` crée un dossier, ainsi que ses parents si nécessaire. Un deuxième argument booléen facultatif permet de désactiver la création des parents.
+
+`lister_fichiers(chemin)` renvoie les noms des éléments contenus dans un dossier. Sans argument, le dossier de base est utilisé.
+
+## Informations sur un chemin
+
+- `nom_fichier(chemin)` renvoie le dernier nom du chemin.
+- `extension_fichier(chemin)` renvoie son extension, avec le point.
+- `chemin_parent(chemin)` renvoie le dossier parent.
+
+## Supprimer un fichier
+
+`supprimer_fichier(chemin)` supprime un fichier existant. Cette fonction ne supprime pas les dossiers.
+
+    creer_dossier("documents")
+    écrire_fichier("documents/note.txt", "Bonjour")
+    afficher(lister_fichiers("documents"))
+    supprimer_fichier("documents/note.txt")
+
+Les opérations impossibles ou les chemins invalides produisent une erreur d'exécution. Vérifie le chemin avant de supprimer un fichier.
