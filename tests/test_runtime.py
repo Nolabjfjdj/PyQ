@@ -160,6 +160,26 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(result, ["4", "2", "3", "(3, 2, 2, 1)"])
 
+    def test_classes_instances_methods_and_inheritance(self):
+        result = self.run_program(
+            "classe Animal:\n"
+            "    fonction initialiser(self, nom):\n"
+            "        self.nom = nom\n"
+            "    fonction parler(self):\n"
+            "        retourner \"Bonjour \" + self.nom\n"
+            "classe Chien(Animal):\n"
+            "    fonction parler(self):\n"
+            "        retourner \"Wouf \" + self.nom\n"
+            "animal = Animal(\"Milo\")\n"
+            "chien = Chien(\"Rex\")\n"
+            "afficher(animal.parler())\n"
+            "afficher(chien.parler())\n"
+            "chien.age = 3\n"
+            "afficher(chien.age)\n"
+            "afficher(est_fonction(Animal.parler))\n"
+        )
+        self.assertEqual(result, ["Bonjour Milo", "Wouf Rex", "3", "vrai"])
+
     def test_list_and_dictionary_methods(self):
         result = self.run_program(
             "liste = [3, 1, 2]\n"
