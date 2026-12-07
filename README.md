@@ -92,7 +92,7 @@ PyQ prend actuellement en charge :
 - Vérification des types avec les fonctions `est_*`
 - Méthodes avancées de listes
 - Méthodes avancées de dictionnaires
-- Assertions avec `affirmer()` et vérification de parité avec `est_pair()` et `est_impair()`\n- Calculs numériques `quotient_reste()`, `moyenne()`, `mediane()` et `etendue()`\n- Gestion des erreurs avec `essayer`, `sauf` et `enfin`
+- Assertions avec `affirmer()` et vérification de parité avec `est_pair()` et `est_impair()`\n- Calculs numériques `quotient_reste()`, `moyenne()`, `mediane()` et `etendue()`\n- Théorie des nombres avec `pgcd()`, `ppcm()`, `puissance_modulaire()`, `est_premier()`, `diviseurs()` et `nombres_premiers()`\n\n- Gestion des erreurs avec `essayer`, `sauf` et `enfin`
 - Messages d'erreur d'exécution avec numéro de ligne
 
 ## 📦 Installation
