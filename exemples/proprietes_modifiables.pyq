@@ -1,0 +1,24 @@
+classe Rectangle:
+    fonction initialiser(self, largeur, hauteur):
+        self._largeur = largeur
+        self._hauteur = hauteur
+
+    propriete fonction largeur(self):
+        retourner self._largeur
+
+    definir propriete largeur(self, valeur):
+        si valeur <= 0:
+            lever "La largeur doit être positive"
+        self._largeur = valeur
+
+    propriete fonction aire(self):
+        retourner self._largeur * self._hauteur
+
+rectangle = Rectangle(4, 5)
+afficher(rectangle.largeur)
+afficher(rectangle.aire)
+
+rectangle.largeur = 8
+
+afficher(rectangle.largeur)
+afficher(rectangle.aire)
