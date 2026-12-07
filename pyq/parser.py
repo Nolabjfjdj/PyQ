@@ -1,5 +1,6 @@
 from .ast import (
     Program,
+    LambdaExpression,
     StringLiteral,
     NumberLiteral,
     BooleanLiteral,
