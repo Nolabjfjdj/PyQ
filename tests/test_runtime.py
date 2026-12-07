@@ -68,6 +68,34 @@ class PyQRuntimeTests(unittest.TestCase):
         self.assertEqual(result, ["3", "3", "6", "1", "3", "{1, 2, 3, 4}", "{3}", "{1, 2}"])
 
 
+    def test_higher_order_functions(self):
+        result = self.run_program(
+            "fonction doubler(nombre):\n"
+            "    retourner nombre * 2\n"
+            "fonction est_pair(nombre):\n"
+            "    retourner nombre % 2 == 0\n"
+            "fonction additionner(a, b):\n"
+            "    retourner a + b\n"
+            "afficher(transformer(doubler, [1, 2, 3]))\n"
+            "afficher(filtrer(est_pair, [1, 2, 3, 4]))\n"
+            "afficher(reduire(additionner, [1, 2, 3, 4]))\n"
+            "afficher(appliquer(doubler, 5))\n"
+            "afficher(est_fonction(doubler))\n"
+            "afficher(est_ensemble(ensemble([1, 2])))\n"
+        )
+        self.assertEqual(
+            result,
+            ["[2, 4, 6]", "[2, 4]", "10", "10", "vrai", "vrai"]
+        )
+
+    def test_named_arguments_after_invocation_refactor(self):
+        result = self.run_program(
+            "fonction saluer(nom, message=\"Salut\"):\n"
+            "    retourner message + \" \" + nom\n"
+            "afficher(saluer(nom=\"PyQ\"))\n"
+        )
+        self.assertEqual(result, ["Salut PyQ"])
+
     def test_collection_truth_functions(self):
         result = self.run_program(
             "afficher(tous([vrai, 1, \"ok\"]))\n"
