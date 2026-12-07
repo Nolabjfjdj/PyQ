@@ -7,6 +7,9 @@ from pyq.parser import Parser
 from pyq.ast import (
     Program,
     LambdaExpression,
+    ClassDefinition,
+    AttributeAccess,
+    AttributeAssignment,
     StringLiteral,
     NumberLiteral,
     BooleanLiteral,
@@ -69,6 +72,32 @@ class Function:
         self.body = body
         self.closure = closure
         self.defaults = defaults
+
+
+class ClassValue:
+    def __init__(self, name, attributes, base=None):
+        self.name = name
+        self.attributes = attributes
+        self.base = base
+
+    def find_method(self, name):
+        value = self.attributes.get(name)
+        if isinstance(value, Function):
+            return value
+        return self.base.find_method(name) if self.base else None
+
+    def find_attribute(self, name):
+        if name in self.attributes:
+            return self.attributes[name]
+        if self.base:
+            return self.base.find_attribute(name)
+        raise KeyError(name)
+
+
+class Instance:
+    def __init__(self, class_value):
+        self.class_value = class_value
+        self.attributes = {}
 
 
 class Environment:
@@ -153,6 +182,45 @@ class Interpreter:
         return node.value
 
     def execute_NullLiteral(self, node):
+        return None
+
+    def execute_AttributeAccess(self, node):
+        target = self.execute(node.target)
+        if isinstance(target, Instance):
+            if node.name in target.attributes:
+                return target.attributes[node.name]
+            try:
+                return target.class_value.find_attribute(node.name)
+            except KeyError:
+                raise PyQRuntimeError(f"Attribut inconnu : {node.name}", node)
+        if isinstance(target, ClassValue):
+            try:
+                return target.find_attribute(node.name)
+            except KeyError:
+                raise PyQRuntimeError(f"Attribut de classe inconnu : {node.name}", node)
+        raise PyQRuntimeError("Cette valeur ne possède pas d'attribut", node)
+
+    def execute_AttributeAssignment(self, node):
+        target = self.execute(node.target)
+        value = self.execute(node.value)
+        if not isinstance(target, Instance):
+            raise PyQRuntimeError("Un attribut ne peut être affecté que sur une instance", node)
+        target.attributes[node.name] = value
+        return value
+
+    def execute_ClassDefinition(self, node):
+        base = self.execute(node.base) if node.base is not None else None
+        if base is not None and not isinstance(base, ClassValue):
+            raise PyQRuntimeError("La classe parente doit être une classe PyQ", node)
+        previous = self.environment
+        class_environment = Environment(previous)
+        self.environment = class_environment
+        try:
+            for statement in node.body:
+                self.execute(statement)
+        finally:
+            self.environment = previous
+        self.environment.define(node.name, ClassValue(node.name, dict(class_environment.values), base))
         return None
 
     def execute_Identifier(self, node):
@@ -544,6 +612,12 @@ class Interpreter:
             self.execute(argument)
             for argument in node.arguments
         ]
+
+        if isinstance(target, Instance):
+            function = target.class_value.find_method(node.name)
+            if function is None:
+                raise PyQRuntimeError(f"Méthode inconnue : {node.name}", node)
+            return self.invoke_function(function, [target] + arguments, node)
 
         if isinstance(target, list):
             if node.name == "taille":
@@ -1702,6 +1776,17 @@ class Interpreter:
                 f"Fonction inconnue : {node.name}",
                 node
             )
+
+        if isinstance(function, ClassValue):
+            if named_arguments:
+                raise PyQRuntimeError("Les constructeurs n'acceptent pas encore les arguments nommés", node)
+            instance = Instance(function)
+            initializer = function.find_method("initialiser") or function.find_method("__init__")
+            if initializer is not None:
+                self.invoke_function(initializer, [instance] + positional_arguments, node)
+            elif positional_arguments:
+                raise PyQRuntimeError(f"Le constructeur de {function.name} n'accepte aucun argument", node)
+            return instance
 
         if not isinstance(function, Function):
             raise PyQRuntimeError(
