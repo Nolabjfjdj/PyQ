@@ -6,6 +6,7 @@ from pyq.parser import Parser
 
 from pyq.ast import (
     Program,
+    LambdaExpression,
     StringLiteral,
     NumberLiteral,
     BooleanLiteral,
@@ -131,6 +132,16 @@ class Interpreter:
             result = self.execute(statement)
 
         return result
+
+    def execute_LambdaExpression(self, node):
+        function = Function(
+            "<anonyme>",
+            node.parameters,
+            [ReturnStatement(node.body)],
+            self.environment,
+            []
+        )
+        return function
 
     def execute_StringLiteral(self, node):
         return node.value
