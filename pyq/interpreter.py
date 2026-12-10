@@ -820,25 +820,30 @@ class Interpreter:
                 return target * arguments[0]
 
             if node.name == "remplacer":
-                if len(arguments) != 2:
+                if len(arguments) not in (2, 3):
                     raise PyQRuntimeError(
-                        "remplacer() attend exactement deux arguments",
+                        "remplacer() attend deux ou trois arguments",
                         node
                     )
-
-                return target.replace(
-                    arguments[0],
-                    arguments[1]
-                )
+                if not all(isinstance(value, str) for value in arguments[:2]):
+                    raise PyQRuntimeError("remplacer() attend deux chaînes de caractères", node)
+                if len(arguments) == 3 and (
+                    not isinstance(arguments[2], int) or isinstance(arguments[2], bool)
+                ):
+                    raise PyQRuntimeError("Le troisième argument de remplacer() doit être un entier", node)
+                return target.replace(*arguments)
 
             if node.name == "separer":
-                if len(arguments) != 1:
-                    raise PyQRuntimeError(
-                        "separer() attend exactement un argument",
-                        node
-                    )
-
-                return target.split(arguments[0])
+                if len(arguments) > 2:
+                    raise PyQRuntimeError("separer() attend zéro, un ou deux arguments", node)
+                if len(arguments) == 2 and (
+                    not isinstance(arguments[1], int) or isinstance(arguments[1], bool)
+                ):
+                    raise PyQRuntimeError("Le nombre maximal de séparations doit être un entier", node)
+                try:
+                    return target.split(*arguments)
+                except TypeError as error:
+                    raise PyQRuntimeError("Le séparateur doit être une chaîne ou nul", node) from error
 
             if node.name == "joindre":
                 if len(arguments) != 1:
@@ -866,15 +871,35 @@ class Interpreter:
 
             if node.name == "rogner":
                 if len(arguments) > 1:
-                    raise PyQRuntimeError(
-                        "rogner() attend zéro ou un argument",
-                        node
-                    )
+                    raise PyQRuntimeError("rogner() attend zéro ou un argument", node)
+                if arguments and not isinstance(arguments[0], str):
+                    raise PyQRuntimeError("rogner() attend une chaîne", node)
+                return target.strip(*arguments)
 
-                if len(arguments) == 0:
-                    return target.strip()
+            if node.name in ("rogner_gauche", "rogner_droite"):
+                if len(arguments) > 1:
+                    raise PyQRuntimeError(f"{node.name}() attend zéro ou un argument", node)
+                if arguments and not isinstance(arguments[0], str):
+                    raise PyQRuntimeError(f"{node.name}() attend une chaîne", node)
+                if node.name == "rogner_gauche":
+                    return target.lstrip(*arguments)
+                return target.rstrip(*arguments)
 
-                return target.strip(arguments[0])
+            if node.name == "remplir":
+                if len(arguments) not in (1, 2):
+                    raise PyQRuntimeError("remplir() attend une longueur et éventuellement un caractère", node)
+                width = arguments[0]
+                fill = arguments[1] if len(arguments) == 2 else " "
+                if not isinstance(width, int) or isinstance(width, bool):
+                    raise PyQRuntimeError("La longueur de remplir() doit être un entier", node)
+                if not isinstance(fill, str) or len(fill) != 1:
+                    raise PyQRuntimeError("Le caractère de remplissage doit contenir exactement un caractère", node)
+                return target.ljust(width, fill)
+
+            if node.name == "partitionner":
+                if len(arguments) != 1 or not isinstance(arguments[0], str) or arguments[0] == "":
+                    raise PyQRuntimeError("partitionner() attend un séparateur non vide", node)
+                return target.partition(arguments[0])
 
             if node.name == "chercher":
                 if len(arguments) != 1:
