@@ -1974,3 +1974,27 @@ PyQ propose des fonctions natives pour obtenir la date et l'heure actuelles et m
     afficher(difference_jours("2024-01-01", "2024-01-31"))
 
 Les fonctions de calcul attendent des dates au format ISO `AAAA-MM-JJ`. Les dates impossibles et les formats invalides provoquent une erreur d'exécution.
+
+
+# Méthodes avancées de chaînes
+
+Les chaînes disposent de méthodes supplémentaires pour nettoyer, découper et formater du texte.
+
+- \`rogner()\` supprime les espaces au début et à la fin. Un argument facultatif permet de préciser les caractères à retirer.
+- \`rogner_gauche()\` et \`rogner_droite()\` retirent les caractères au début ou à la fin.
+- \`remplir(longueur[, caractère])\` complète la chaîne à droite jusqu'à la longueur demandée. Le caractère de remplissage vaut un espace par défaut et doit contenir exactement un caractère.
+- \`partitionner(séparateur)\` renvoie un tuple contenant la partie avant le premier séparateur, le séparateur et la partie après.
+- \`separer()\` découpe sur les espaces. Elle accepte aussi un séparateur et un nombre maximal de découpes facultatif.
+- \`remplacer(ancien, nouveau[, limite])\` remplace les occurrences, avec une limite facultative.
+
+Exemple :
+
+\`\`\`
+message = "  Bonjour le monde  "
+afficher(message.rogner())
+afficher(message.rogner_gauche())
+afficher("un,deux,trois".separer(",", 1))
+afficher("banane".remplacer("a", "o", 1))
+afficher("PyQ".remplir(8, "."))
+afficher("nom:valeur".partitionner(":"))
+\`\`\`
