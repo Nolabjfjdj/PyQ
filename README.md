@@ -67,7 +67,7 @@ PyQ prend actuellement en charge :
 - Indexation
 - Tranches
 - Méthodes de listes
-- Méthodes de chaînes
+- Méthodes de chaînes, nettoyage, découpage avancé et remplissage du texte
 - Fonctions
 - Paramètres de fonctions
 - Portées locales
