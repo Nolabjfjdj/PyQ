@@ -1,0 +1,8 @@
+message = "  Bonjour le monde  "
+afficher(message.rogner())
+afficher(message.rogner_gauche())
+afficher(message.rogner_droite())
+afficher(message.remplir(24, "."))
+afficher(message.partitionner(" "))
+afficher("un,deux,trois".separer(",", 1))
+afficher("banane".remplacer("a", "o", 1))
