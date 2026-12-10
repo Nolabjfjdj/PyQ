@@ -59,7 +59,7 @@ PyQ prend actuellement en charge :
 - Listes
 - Listes imbriquées
 - Constructeurs `liste()`, `tuple()` et `dictionnaire()`
-- Fonctions de collections `enumerer()`, `trier()` et `inverser()`
+- Fonctions de collections `enumerer()` avec index de départ, `trier()` et `inverser()`
 - Tests logiques de collections avec `tous()` et `au_moins_un()`
 - Dictionnaires
 - Dictionnaires imbriqués
