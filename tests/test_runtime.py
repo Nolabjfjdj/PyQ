@@ -460,5 +460,31 @@ class PyQRuntimeTests(unittest.TestCase):
         self.assertEqual(result, ["10", "8", "vrai"])
 
 
+    def test_extended_string_methods(self):
+        result = self.run_program(
+            "texte = \"  bonjour monde  \"\n"
+            "afficher(texte.rogner_gauche())\n"
+            "afficher(texte.rogner_droite())\n"
+            "afficher(texte.rogner())\n"
+            "afficher(texte.remplir(20, \".\"))\n"
+            "afficher(texte.partitionner(\" \"))\n"
+            "afficher(\"un,deux,trois\".separer(\",\", 1))\n"
+            "afficher(\"banane\".remplacer(\"a\", \"o\", 1))\n"
+            "afficher(\"abracadabra\".rogner_gauche(\"ab\"))\n"
+        )
+        self.assertEqual(
+            result,
+            [
+                "bonjour monde  ",
+                "  bonjour monde",
+                "bonjour monde",
+                "  bonjour monde  ",
+                "('  bonjour', ' ', 'monde  ')",
+                "['un', 'deux,trois']",
+                "bonone",
+                "racadabra",
+            ]
+        )
+
 if __name__ == "__main__":
     unittest.main()
