@@ -425,6 +425,16 @@ class PyQRuntimeTests(unittest.TestCase):
             self.assertTrue((Path(directory) / "documents").is_dir())
 
 
+    def test_enumerer_with_start_index(self):
+        result = self.run_program(
+            "afficher(enumerer([\\\"a\\\", \\\"b\\\", \\\"c\\\"], 5))\n"
+            "afficher(enumerer(\\\"PyQ\\\"))\n"
+        )
+        self.assertEqual(
+            result,
+            ["[(5, a), (6, b), (7, c)]", "[(0, P), (1, y), (2, Q)]"]
+        )
+
     def test_collection_utilities(self):
         result = self.run_program(
             "afficher(zipper([1, 2, 3], [\\"a\\", \\"b\\"]))\\n"
