@@ -1998,3 +1998,13 @@ afficher("banane".remplacer("a", "o", 1))
 afficher("PyQ".remplir(8, "."))
 afficher("nom:valeur".partitionner(":"))
 \`\`\`
+
+
+## Index de départ pour l'énumération
+
+`enumerer(collection, debut)` permet de choisir le premier index. Sans deuxième argument, l'index commence à zéro.
+
+```
+forfait = enumerer(["rouge", "vert"], 1)
+afficher(forfait)
+```
