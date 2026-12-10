@@ -1,0 +1,4 @@
+couleurs = ["rouge", "vert", "bleu"]
+pour index dans enumerer(couleurs, 1):
+    afficher(index[0])
+    afficher(index[1])
