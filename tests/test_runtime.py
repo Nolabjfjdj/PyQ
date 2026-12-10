@@ -478,9 +478,9 @@ class PyQRuntimeTests(unittest.TestCase):
                 "bonjour monde  ",
                 "  bonjour monde",
                 "bonjour monde",
-                "  bonjour monde  ",
-                "('  bonjour', ' ', 'monde  ')",
-                "['un', 'deux,trois']",
+                "  bonjour monde  ...",
+                "(  bonjour,  , monde  )",
+                "[un, deux,trois]",
                 "bonone",
                 "racadabra",
             ]
