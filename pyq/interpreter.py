@@ -1251,8 +1251,9 @@ class Interpreter:
                         node
                     ) from error
 
-            if len(arguments) not in (1, 2) if node.name == "trier" else len(arguments) != 1:
-                expected = "un ou deux arguments" if node.name == "trier" else "exactement un argument"
+            allowed_counts = (1, 2) if node.name in ("trier", "enumerer") else (1,)
+            if len(arguments) not in allowed_counts:
+                expected = "un ou deux arguments" if len(allowed_counts) == 2 else "exactement un argument"
                 raise PyQRuntimeError(
                     f"{node.name}() attend {expected}",
                     node
@@ -1260,7 +1261,10 @@ class Interpreter:
 
             try:
                 if node.name == "enumerer":
-                    return list(enumerate(arguments[0]))
+                    start = arguments[1] if len(arguments) == 2 else 0
+                    if not isinstance(start, int) or isinstance(start, bool):
+                        raise PyQRuntimeError("Le deuxième argument de enumerer() doit être un entier", node)
+                    return list(enumerate(arguments[0], start))
                 if node.name == "inverser":
                     return list(reversed(arguments[0]))
                 reverse = bool(arguments[1]) if len(arguments) == 2 else False
