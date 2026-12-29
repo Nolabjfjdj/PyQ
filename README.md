@@ -68,8 +68,12 @@ PyQ prend actuellement en charge :
 - Tranches
 - Méthodes de listes
 - Méthodes de chaînes, nettoyage, découpage avancé et remplissage du texte
+- Chaînes formatées avec expressions, conversions `!s`/`!r`/`!a`, formatage numérique et accolades échappées
+- Littéraux d'octets ASCII `b"..."`, indexation et tranches
+- Opérateurs binaires `&`, `|`, `^`, `<<`, `>>` et `~`, avec leurs priorités d'exécution
 - Fonctions
-- Paramètres de fonctions
+- Paramètres positionnels uniquement (`/`), paramètres nommés uniquement (`*`), valeurs par défaut, `*args` et `**kwargs`
+- Expansion d'arguments avec `fonction(*valeurs, **options)`
 - Portées locales
 - Valeurs de retour avec `retourner`
 - Fonctions utilisées dans des expressions
