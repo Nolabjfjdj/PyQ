@@ -270,6 +270,14 @@ class Lexer:
             if char == "#":
                 break
 
+            if line.startswith("n'est", i) and (
+                i + 5 == len(line)
+                or not (line[i + 5].isalnum() or line[i + 5] == "_")
+            ):
+                self.tokens.append(Token("IDENTIFIER", "n'est", line_number))
+                i += 5
+                continue
+
             prefix = ""
             quote_index = i
             if char.isalpha() and char.lower() in "rufb":
