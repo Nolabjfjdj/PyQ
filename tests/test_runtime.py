@@ -237,7 +237,7 @@ class PyQRuntimeTests(unittest.TestCase):
             "        retourner self._largeur\n"
             "    definir propriete largeur(self, valeur):\n"
             "        si valeur <= 0:\n"
-            "            lever \\"La largeur doit être positive\\"\n"
+            "            lever \"La largeur doit être positive\"\n"
             "        self._largeur = valeur\n"
             "rectangle = Rectangle(4)\n"
             "afficher(rectangle.largeur)\n"
@@ -308,14 +308,14 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_assertions_and_numeric_helpers(self):
         result = self.run_program(
-            "affirmer(2 + 2 == 4)\\n"
-            "afficher(est_pair(8))\\n"
-            "afficher(est_impair(7))\\n"
-            "afficher(quotient_reste(17, 5))\\n"
-            "afficher(moyenne([2, 4, 6]))\\n"
-            "afficher(mediane([9, 1, 5]))\\n"
-            "afficher(mediane([1, 2, 3, 4]))\\n"
-            "afficher(etendue([2, 8, 4]))\\n"
+            "affirmer(2 + 2 == 4)\n"
+            "afficher(est_pair(8))\n"
+            "afficher(est_impair(7))\n"
+            "afficher(quotient_reste(17, 5))\n"
+            "afficher(moyenne([2, 4, 6]))\n"
+            "afficher(mediane([9, 1, 5]))\n"
+            "afficher(mediane([1, 2, 3, 4]))\n"
+            "afficher(etendue([2, 8, 4]))\n"
         )
         self.assertEqual(
             result,
@@ -326,7 +326,7 @@ class PyQRuntimeTests(unittest.TestCase):
         output = io.StringIO()
         interpreter = Interpreter()
         with contextlib.redirect_stdout(output):
-            tokens = Lexer('affirmer(faux, "échec attendu")\\n').tokenize()
+            tokens = Lexer('affirmer(faux, "échec attendu")\n').tokenize()
             program = Parser(tokens).parse()
             with self.assertRaisesRegex(Exception, "échec attendu"):
                 interpreter.execute(program)
@@ -334,13 +334,13 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_number_theory_functions(self):
         result = self.run_program(
-            "afficher(pgcd(48, 18))\\n"
-            "afficher(ppcm(12, 18))\\n"
-            "afficher(puissance_modulaire(2, 10, 1000))\\n"
-            "afficher(est_premier(29))\\n"
-            "afficher(est_premier(21))\\n"
-            "afficher(diviseurs(12))\\n"
-            "afficher(nombres_premiers(12))\\n"
+            "afficher(pgcd(48, 18))\n"
+            "afficher(ppcm(12, 18))\n"
+            "afficher(puissance_modulaire(2, 10, 1000))\n"
+            "afficher(est_premier(29))\n"
+            "afficher(est_premier(21))\n"
+            "afficher(diviseurs(12))\n"
+            "afficher(nombres_premiers(12))\n"
         )
         self.assertEqual(
             result,
@@ -350,12 +350,12 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_json_text_round_trip(self):
         result = self.run_program(
-            "source = {\\"nom\\": \\"PyQ\\", \\"actif\\": vrai, \\"valeurs\\": [1, 2, 3]}\\n"
-            "contenu = json_texte(source)\\n"
-            "copie = lire_json_texte(contenu)\\n"
-            "afficher(copie[\\"nom\\"])\\n"
-            "afficher(copie[\\"actif\\"])\\n"
-            "afficher(copie[\\"valeurs\\"])\\n"
+            "source = {\"nom\": \"PyQ\", \"actif\": vrai, \"valeurs\": [1, 2, 3]}\n"
+            "contenu = json_texte(source)\n"
+            "copie = lire_json_texte(contenu)\n"
+            "afficher(copie[\"nom\"])\n"
+            "afficher(copie[\"actif\"])\n"
+            "afficher(copie[\"valeurs\"])\n"
         )
         self.assertEqual(result, ["PyQ", "vrai", "[1, 2, 3]"])
 
@@ -366,11 +366,11 @@ class PyQRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             interpreter = Interpreter(base_dir=directory)
             source = (
-                "donnees = {\\"nom\\": \\"PyQ\\", \\"version\\": 1}\\n"
-                "écrire_json(\\"donnees.json\\", donnees)\\n"
-                "recharge = lire_json(\\"donnees.json\\")\\n"
-                "afficher(recharge[\\"nom\\"])\\n"
-                "afficher(recharge[\\"version\\"])\\n"
+                "donnees = {\"nom\": \"PyQ\", \"version\": 1}\n"
+                "écrire_json(\"donnees.json\", donnees)\n"
+                "recharge = lire_json(\"donnees.json\")\n"
+                "afficher(recharge[\"nom\"])\n"
+                "afficher(recharge[\"version\"])\n"
             )
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
@@ -382,15 +382,15 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_random_functions(self):
         result = self.run_program(
-            "valeur = aleatoire()\\n"
-            "afficher(valeur >= 0 et valeur < 1)\\n"
-            "entier = aleatoire_entier(3, 7)\\n"
-            "afficher(entier >= 3 et entier <= 7)\\n"
-            "choix = choisir([10, 20, 30])\\n"
-            "afficher(choix dans [10, 20, 30])\\n"
-            "melange = melanger([1, 2, 3, 4])\\n"
-            "afficher(taille(melange))\\n"
-            "afficher(somme(melange))\\n"
+            "valeur = aleatoire()\n"
+            "afficher(valeur >= 0 et valeur < 1)\n"
+            "entier = aleatoire_entier(3, 7)\n"
+            "afficher(entier >= 3 et entier <= 7)\n"
+            "choix = choisir([10, 20, 30])\n"
+            "afficher(choix dans [10, 20, 30])\n"
+            "melange = melanger([1, 2, 3, 4])\n"
+            "afficher(taille(melange))\n"
+            "afficher(somme(melange))\n"
         )
         self.assertEqual(result, ["vrai", "vrai", "vrai", "4", "10"])
 
@@ -402,17 +402,17 @@ class PyQRuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             interpreter = Interpreter(base_dir=directory)
             source = (
-                "creer_dossier(\\"documents\\")\\n"
-                "écrire_fichier(\\"documents/note.txt\\", \\"bonjour\\")\\n"
-                "afficher(chemin_existe(\\"documents/note.txt\\"))\\n"
-                "afficher(est_fichier(\\"documents/note.txt\\"))\\n"
-                "afficher(est_dossier(\\"documents\\"))\\n"
-                "afficher(nom_fichier(\\"documents/note.txt\\"))\\n"
-                "afficher(extension_fichier(\\"documents/note.txt\\"))\\n"
-                "afficher(chemin_parent(\\"documents/note.txt\\"))\\n"
-                "afficher(lister_fichiers(\\"documents\\"))\\n"
-                "supprimer_fichier(\\"documents/note.txt\\")\\n"
-                "afficher(chemin_existe(\\"documents/note.txt\\"))\\n"
+                "creer_dossier(\"documents\")\n"
+                "écrire_fichier(\"documents/note.txt\", \"bonjour\")\n"
+                "afficher(chemin_existe(\"documents/note.txt\"))\n"
+                "afficher(est_fichier(\"documents/note.txt\"))\n"
+                "afficher(est_dossier(\"documents\"))\n"
+                "afficher(nom_fichier(\"documents/note.txt\"))\n"
+                "afficher(extension_fichier(\"documents/note.txt\"))\n"
+                "afficher(chemin_parent(\"documents/note.txt\"))\n"
+                "afficher(lister_fichiers(\"documents\"))\n"
+                "supprimer_fichier(\"documents/note.txt\")\n"
+                "afficher(chemin_existe(\"documents/note.txt\"))\n"
             )
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
@@ -427,8 +427,8 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_enumerer_with_start_index(self):
         result = self.run_program(
-            "afficher(enumerer([\\\"a\\\", \\\"b\\\", \\\"c\\\"], 5))\n"
-            "afficher(enumerer(\\\"PyQ\\\"))\n"
+            "afficher(enumerer([\\"a\\", \\"b\\", \\"c\\"], 5))\n"
+            "afficher(enumerer(\\"PyQ\\"))\n"
         )
         self.assertEqual(
             result,
@@ -437,11 +437,11 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_collection_utilities(self):
         result = self.run_program(
-            "afficher(zipper([1, 2, 3], [\\"a\\", \\"b\\"]))\\n"
-            "afficher(aplatir([[1, 2], [3], 4, (5, 6)]))\\n"
-            "afficher(regrouper([1, 2, 3, 4, 5], 2))\\n"
-            "afficher(premier([10, 20, 30]))\\n"
-            "afficher(dernier([10, 20, 30]))\\n"
+            "afficher(zipper([1, 2, 3], [\"a\", \"b\"]))\n"
+            "afficher(aplatir([[1, 2], [3], 4, (5, 6)]))\n"
+            "afficher(regrouper([1, 2, 3, 4, 5], 2))\n"
+            "afficher(premier([10, 20, 30]))\n"
+            "afficher(dernier([10, 20, 30]))\n"
         )
         self.assertEqual(
             result,
@@ -451,10 +451,10 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_date_functions(self):
         result = self.run_program(
-            "afficher(ajouter_jours(\\"2024-02-28\\", 2))\\n"
-            "afficher(difference_jours(\\"2024-01-01\\", \\"2024-01-31\\"))\\n"
-            "afficher(formater_date(\\"2024-12-25\\", \\"%d/%m/%Y\\"))\\n"
-            "afficher(date_depuis_texte(\\"25/12/2024\\", \\"%d/%m/%Y\\"))\\n"
+            "afficher(ajouter_jours(\"2024-02-28\", 2))\n"
+            "afficher(difference_jours(\"2024-01-01\", \"2024-01-31\"))\n"
+            "afficher(formater_date(\"2024-12-25\", \"%d/%m/%Y\"))\n"
+            "afficher(date_depuis_texte(\"25/12/2024\", \"%d/%m/%Y\"))\n"
         )
         self.assertEqual(
             result,
@@ -463,9 +463,9 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_current_date_and_time_formats(self):
         result = self.run_program(
-            "afficher(taille(date_actuelle()))\\n"
-            "afficher(taille(heure_actuelle()))\\n"
-            "afficher(taille(date_heure_actuelle()) > 10)\\n"
+            "afficher(taille(date_actuelle()))\n"
+            "afficher(taille(heure_actuelle()))\n"
+            "afficher(taille(date_heure_actuelle()) > 10)\n"
         )
         self.assertEqual(result, ["10", "8", "vrai"])
 
