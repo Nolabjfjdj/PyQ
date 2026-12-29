@@ -50,6 +50,9 @@ class ExtendedLexingTests(unittest.TestCase):
             ["264", "1125.0", "4.5j"],
         )
 
+    def test_bytes_literals_and_indexing(self):
+        self.assertEqual(self.run_program('valeur = b"PyQ"\nafficher(valeur)\nafficher(valeur[1])\n'), ["b'PyQ'", "121"])
+
     def test_indentation_uses_tab_stops_without_slicing_source_wrongly(self):
         self.assertEqual(
             self.run_program("si vrai:\n\tafficher('ok')\n"),
