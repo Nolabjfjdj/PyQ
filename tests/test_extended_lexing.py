@@ -59,6 +59,17 @@ class ExtendedLexingTests(unittest.TestCase):
     def test_unmatched_delimiters_are_reported(self):
         with self.assertRaisesRegex(SyntaxError, "inattendu"):
             Lexer("afficher([1, 2)\n").tokenize()
+
+    def test_bitwise_operators_and_precedence(self):
+        self.assertEqual(
+            self.run_program(
+                "afficher(1 | 2 ^ 3 & 1)\n"
+                "afficher(3 << 2 + 1)\n"
+                "afficher(~1)\n"
+                "valeur = 1\nvaleur <<= 3\nafficher(valeur)\n"
+            ),
+            ["3", "24", "-2", "8"],
+        )
     def test_comparison_chains_evaluate_operands_once_and_in_order(self):
         source = (
             "fonction suivant_compte():\n"
@@ -111,4 +122,3 @@ class ExtendedLexingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
