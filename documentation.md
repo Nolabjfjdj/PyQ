@@ -83,7 +83,7 @@ Python sert actuellement à implémenter l'interpréteur de PyQ.
 
 ## Windows
 
-PyQ nécessite actuellement Python pour être exécuté.
+L'installateur Windows fournit un exécutable autonome. Pour lancer PyQ depuis les sources ou installer le paquet Python, Python 3.10 ou plus récent est nécessaire.
 
 ### Installer Python
 
@@ -131,9 +131,11 @@ Par exemple :
 
     bonjour.pyq
 
-Puis exécute-le :
+Puis exécute-le avec l'installateur Windows :
 
-    python pyq.py bonjour.pyq
+    pyq bonjour.pyq
+
+Depuis les sources, utilise `python pyq.py bonjour.pyq`.
 
 Le résultat sera :
 
@@ -225,7 +227,7 @@ PyQ possède deux valeurs booléennes :
 
     valeur = nul
 
-Les types et comportements disponibles peuvent évoluer avec le développement du langage.
+Les types pris en charge sont ceux décrits dans cette référence : chaînes, entiers, nombres décimaux, booléens, `nul`, listes, tuples, dictionnaires et ensembles.
 
 ---
 
@@ -1351,15 +1353,36 @@ Pour tester un exemple :
 
 ---
 
+# Tuples et compréhensions
+
+Les tuples sont créés avec des parenthèses. Ils peuvent être indexés et découpés comme les listes. Un tuple contenant un seul élément exige une virgule :
+
+    coordonnees = (10, 20)
+    seul = (42,)
+    afficher(coordonnees[0])
+
+Les compréhensions de listes acceptent une boucle `pour` et un filtre `si` facultatif :
+
+    nombres = [1, 2, 3, 4]
+    doubles = [nombre * 2 pour nombre dans nombres]
+    pairs = [nombre pour nombre dans nombres si nombre % 2 == 0]
+
+Les compréhensions de dictionnaires utilisent une paire clé-valeur :
+
+    carres = {nombre: nombre ** 2 pour nombre dans nombres}
+
+# Modules PyQ
+
+`importer` charge et exécute un fichier `.pyq`. Les variables et fonctions définies dans ce fichier sont disponibles après l'import. Un fichier importé une fois par un interpréteur n'est pas exécuté de nouveau lors d'un import répété.
+
+    importer "outils.pyq"
+    afficher(saluer("PyQ"))
+
+Les chemins relatifs sont résolus depuis le dossier du fichier PyQ qui effectue l'import. Les modules Python ne sont pas importables avec cette syntaxe.
+
 # Limites actuelles
 
-PyQ est encore en développement.
-
-Certaines fonctionnalités présentes dans des langages plus complets peuvent ne pas encore être disponibles.
-
-La syntaxe et les fonctionnalités peuvent également évoluer entre les versions.
-
-La documentation doit donc être considérée comme la référence correspondant à la version actuelle du langage.
+PyQ 1.0.0 définit les fonctionnalités et la syntaxe prises en charge par cette version. PyQ n'est pas compatible avec l'ensemble de Python : les programmes utilisent la grammaire PyQ et les fonctions natives décrites dans cette documentation. `importer` charge des fichiers `.pyq`; les modules Python externes ne sont pas importables depuis PyQ. Python 3.10 ou plus récent est requis uniquement pour exécuter PyQ depuis ses sources ou son paquet Python; l'exécutable Windows est autonome.
 
 ---
 
@@ -1448,52 +1471,11 @@ Ces méthodes complètent les opérations d'indexation et de modification déjà
 
 # Version actuelle
 
-**PyQ 0.9**
+**PyQ 1.0.0**
 
-La version 0.9 contient notamment :
+PyQ 1.0.0 stabilise le lexer, le parser, l'AST, l'interpréteur, la commande `pyq` et les distributions Python. La référence ci-dessus décrit les fonctionnalités prises en charge dans cette version.
 
-- nombres décimaux ;
-- `nul` ;
-- dictionnaires ;
-- méthodes de listes ;
-- méthodes de chaînes ;
-- tranches ;
-- modulo ;
-- division entière ;
-- puissance ;
-- affectations composées ;
-- opérateurs d'appartenance ;
-- opérateurs d'identité ;
-- gestion des erreurs ;
-- `essayer`, `sauf` et `enfin`.
-
-Les fonctionnalités précédentes du langage comprennent notamment :
-
-- variables ;
-- opérations mathématiques ;
-- booléens ;
-- comparaisons ;
-- opérateurs logiques ;
-- conditions ;
-- boucles `tantque` ;
-- boucles `pour` ;
-- `interrompre` ;
-- `continuer` ;
-- listes ;
-- fonctions ;
-- paramètres ;
-- valeurs de retour ;
-- commentaires.
-
----
-
-# PyQ 1.0
-
-PyQ 1.0 sera une étape importante du développement du langage.
-
-L'objectif est de consolider les fonctionnalités existantes et de continuer à construire les bases nécessaires à des programmes plus importants.
-
-Les fonctionnalités prévues peuvent évoluer pendant le développement.
+PyQ n'est pas une implémentation complète de Python. La syntaxe française, les types, les fonctions natives et les modules `.pyq` sont définis par PyQ. Les modules Python et leur bibliothèque standard ne sont pas directement accessibles depuis les programmes PyQ. L'exécutable Windows peut être utilisé sans installation séparée de Python; depuis les sources ou un paquet Python, Python 3.10 ou plus récent est nécessaire.
 
 ---
 
@@ -1980,16 +1962,16 @@ Les fonctions de calcul attendent des dates au format ISO `AAAA-MM-JJ`. Les date
 
 Les chaînes disposent de méthodes supplémentaires pour nettoyer, découper et formater du texte.
 
-- \`rogner()\` supprime les espaces au début et à la fin. Un argument facultatif permet de préciser les caractères à retirer.
-- \`rogner_gauche()\` et \`rogner_droite()\` retirent les caractères au début ou à la fin.
-- \`remplir(longueur[, caractère])\` complète la chaîne à droite jusqu'à la longueur demandée. Le caractère de remplissage vaut un espace par défaut et doit contenir exactement un caractère.
-- \`partitionner(séparateur)\` renvoie un tuple contenant la partie avant le premier séparateur, le séparateur et la partie après.
-- \`separer()\` découpe sur les espaces. Elle accepte aussi un séparateur et un nombre maximal de découpes facultatif.
-- \`remplacer(ancien, nouveau[, limite])\` remplace les occurrences, avec une limite facultative.
+- `rogner()` supprime les espaces au début et à la fin. Un argument facultatif permet de préciser les caractères à retirer.
+- `rogner_gauche()` et `rogner_droite()` retirent les caractères au début ou à la fin.
+- `remplir(longueur[, caractère])` complète la chaîne à droite jusqu'à la longueur demandée. Le caractère de remplissage vaut un espace par défaut et doit contenir exactement un caractère.
+- `partitionner(séparateur)` renvoie un tuple contenant la partie avant le premier séparateur, le séparateur et la partie après.
+- `separer()` découpe sur les espaces. Elle accepte aussi un séparateur et un nombre maximal de découpes facultatif.
+- `remplacer(ancien, nouveau[, limite])` remplace les occurrences, avec une limite facultative.
 
 Exemple :
 
-\`\`\`
+```
 message = "  Bonjour le monde  "
 afficher(message.rogner())
 afficher(message.rogner_gauche())
@@ -1997,7 +1979,7 @@ afficher("un,deux,trois".separer(",", 1))
 afficher("banane".remplacer("a", "o", 1))
 afficher("PyQ".remplir(8, "."))
 afficher("nom:valeur".partitionner(":"))
-\`\`\`
+```
 
 
 ## Index de départ pour l'énumération

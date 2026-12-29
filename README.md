@@ -92,14 +92,23 @@ PyQ prend actuellement en charge :
 - Vérification des types avec les fonctions `est_*`
 - Méthodes avancées de listes
 - Méthodes avancées de dictionnaires
-- Assertions avec `affirmer()` et vérification de parité avec `est_pair()` et `est_impair()`\n- Calculs numériques `quotient_reste()`, `moyenne()`, `mediane()` et `etendue()`\n- Théorie des nombres avec `pgcd()`, `ppcm()`, `puissance_modulaire()`, `est_premier()`, `diviseurs()` et `nombres_premiers()`\n- Lecture et écriture JSON avec `lire_json()`, `écrire_json()`, `json_texte()` et `lire_json_texte()`\n- Fonctions aléatoires `aleatoire()`, `aleatoire_entier()`, `choisir()` et `melanger()`\n- Gestion des fichiers et dossiers avec `chemin_existe()`, `creer_dossier()`, `lister_fichiers()` et les fonctions de chemins\n- Utilitaires de collections `zipper()`, `aplatir()`, `regrouper()`, `premier()` et `dernier()`\n- Dates et heures avec `date_actuelle()`, `heure_actuelle()`, `formater_date()`, `ajouter_jours()` et `difference_jours()`\n\n- Gestion des erreurs avec `essayer`, `sauf` et `enfin`
+- Assertions avec `affirmer()` et vérification de parité avec `est_pair()` et `est_impair()`
+- Calculs numériques `quotient_reste()`, `moyenne()`, `mediane()` et `etendue()`
+- Théorie des nombres avec `pgcd()`, `ppcm()`, `puissance_modulaire()`, `est_premier()`, `diviseurs()` et `nombres_premiers()`
+- Lecture et écriture JSON avec `lire_json()`, `écrire_json()`, `json_texte()` et `lire_json_texte()`
+- Fonctions aléatoires `aleatoire()`, `aleatoire_entier()`, `choisir()` et `melanger()`
+- Gestion des fichiers et dossiers avec `chemin_existe()`, `creer_dossier()`, `lister_fichiers()` et les fonctions de chemins
+- Utilitaires de collections `zipper()`, `aplatir()`, `regrouper()`, `premier()` et `dernier()`
+- Dates et heures avec `date_actuelle()`, `heure_actuelle()`, `formater_date()`, `ajouter_jours()` et `difference_jours()`
+
+- Gestion des erreurs avec `essayer`, `sauf` et `enfin`
 - Messages d'erreur d'exécution avec numéro de ligne
 
 ## Installation
 
 ### Windows
 
-Télécharge [PyQ-Windows-Installer-0.9.0.zip](https://github.com/Nolabjfjdj/PyQ/releases/download/Latest/PyQ-Windows-Installer-0.9.0.zip) depuis la [Release PyQ 0.9.0](https://github.com/Nolabjfjdj/PyQ/releases/tag/Latest). Décompresse l'archive et lance `PyQ-Setup-0.9.0-windows-x64.exe`. L'installateur place `pyq.exe` dans le profil Windows et ajoute le dossier au `PATH` utilisateur.
+Télécharge `PyQ-Setup-1.0.0-windows-x64.exe` depuis la [Release PyQ 1.0.0](https://github.com/Nolabjfjdj/PyQ/releases/tag/v1.0.0), puis lance l'installateur. Il place `pyq.exe` dans le profil Windows et ajoute son dossier au `PATH` utilisateur. Python n'est pas nécessaire pour cet exécutable.
 
 Ferme puis rouvre le terminal, puis vérifie l'installation :
 
@@ -115,9 +124,14 @@ La commande fonctionne aussi avec un chemin relatif ou absolu :
 
 ### Depuis les sources
 
-Python 3.10 ou plus récent est nécessaire pour lancer PyQ sans l'exécutable :
+Python 3.10 ou plus récent est nécessaire pour lancer PyQ depuis le dépôt :
 
     python pyq.py exemples/bonjour.pyq
+
+Pour installer la commande dans l'environnement Python actif :
+
+    python -m pip install .
+    pyq exemples/bonjour.pyq
 
 ## Premier programme
 
@@ -140,6 +154,8 @@ La documentation complète de PyQ explique le langage progressivement, avec des 
 **[→ Lire la documentation complète](documentation.md)**
 
 Consulte aussi le [journal des modifications](CHANGELOG.md) pour découvrir les nouveautés de chaque version.
+
+Les [notes de publication 1.0.0](RELEASE_NOTES_1.0.0.md) résument les changements de cette version. Les [instructions de contribution](CONTRIBUTING.md) décrivent les vérifications à lancer.
 
 La documentation contient notamment :
 
@@ -233,32 +249,19 @@ Enfin, l'interpréteur exécute directement cette structure.
 
 PyQ n'est donc pas simplement un programme qui traduit du code PyQ en Python.
 
-## Objectif
-
-PyQ est actuellement en développement.
-
-L'objectif est de construire progressivement un langage de programmation francophone complet, avec une syntaxe cohérente et suffisamment de fonctionnalités pour créer de véritables programmes.
-
-À long terme, le projet pourra évoluer avec notamment :
-
-- davantage de types de données
-- davantage de structures de contrôle
-- des modules
-- une bibliothèque standard
-- davantage d'outils pour les développeurs
-- un environnement d'exécution plus complet
-
 ## Version actuelle
 
-**PyQ 0.9**
+**PyQ 1.0.0**
 
-PyQ 0.9 continue de renforcer les fondations du langage avec notamment les nombres décimaux, `nul`, les dictionnaires, les méthodes de listes et de chaînes, les tranches, les affectations composées, les opérateurs d'appartenance et d'identité ainsi qu'une gestion plus complète des erreurs.
+Cette version stabilise les fonctionnalités du langage, la commande `pyq`, l'installation Windows et la distribution Python. La syntaxe reste propre à PyQ : le projet n'essaie pas d'exécuter toute la syntaxe de Python.
 
-## Prochaine étape
+## Différences et limites
 
-**PyQ 1.0** sera une étape importante du développement du langage.
+PyQ utilise Python pour exécuter son interpréteur. Le code `.pyq` est analysé par le lexer et le parser de PyQ, puis exécuté depuis son propre AST ; il n'est pas converti en code Python.
 
-L'objectif est de continuer à consolider les fonctionnalités existantes et de préparer PyQ à accueillir des programmes de plus en plus complets.
+PyQ n'est pas compatible avec l'ensemble de Python. Les mots-clés, les règles de syntaxe et les fonctions disponibles sont ceux documentés dans ce dépôt. `importer` charge des fichiers PyQ, et ne fournit pas les imports de modules Python. La bibliothèque standard de PyQ est constituée des fonctions intégrées documentées ici ; les bibliothèques Python externes ne sont pas directement accessibles depuis les programmes PyQ.
+
+Le lanceur installé depuis le paquet Python nécessite Python 3.10 ou plus récent. L'installateur Windows distribue un exécutable autonome et n'exige pas une installation Python séparée.
 
 ## Auteur
 
