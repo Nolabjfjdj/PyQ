@@ -52,5 +52,7 @@ jobs:
         run: |
           python -m pip install --force-reinstall dist/*.whl
           pyq --version
-          printf '%s\\n' 'afficher("PyQ wheel OK")' > wheel-smoke.pyq
+          cat > wheel-smoke.pyq <<'PYQ'
+afficher("PyQ wheel OK")
+PYQ
           pyq wheel-smoke.pyq
