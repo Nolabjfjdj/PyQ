@@ -8,7 +8,7 @@ PyQ possède sa propre syntaxe, son lexer, son parser, son AST et son interprét
 
 Python est actuellement utilisé pour développer l'interpréteur de PyQ. Les programmes PyQ ne sont pas transformés en fichiers Python.
 
-## ✨ Pourquoi PyQ ?
+##  Pourquoi PyQ ?
 
 PyQ a été créé avec une idée simple :
 
@@ -28,7 +28,7 @@ PyQ :
 
 L'objectif de PyQ est de rendre certains concepts de programmation plus accessibles aux francophones tout en construisant un véritable langage de programmation indépendant.
 
-## 🚀 Fonctionnalités
+##  Fonctionnalités
 
 PyQ prend actuellement en charge :
 
@@ -95,7 +95,7 @@ PyQ prend actuellement en charge :
 - Assertions avec `affirmer()` et vérification de parité avec `est_pair()` et `est_impair()`\n- Calculs numériques `quotient_reste()`, `moyenne()`, `mediane()` et `etendue()`\n- Théorie des nombres avec `pgcd()`, `ppcm()`, `puissance_modulaire()`, `est_premier()`, `diviseurs()` et `nombres_premiers()`\n- Lecture et écriture JSON avec `lire_json()`, `écrire_json()`, `json_texte()` et `lire_json_texte()`\n- Fonctions aléatoires `aleatoire()`, `aleatoire_entier()`, `choisir()` et `melanger()`\n- Gestion des fichiers et dossiers avec `chemin_existe()`, `creer_dossier()`, `lister_fichiers()` et les fonctions de chemins\n- Utilitaires de collections `zipper()`, `aplatir()`, `regrouper()`, `premier()` et `dernier()`\n- Dates et heures avec `date_actuelle()`, `heure_actuelle()`, `formater_date()`, `ajouter_jours()` et `difference_jours()`\n\n- Gestion des erreurs avec `essayer`, `sauf` et `enfin`
 - Messages d'erreur d'exécution avec numéro de ligne
 
-## 📦 Installation
+##  Installation
 
 ### Windows
 
@@ -119,7 +119,7 @@ Python 3.10 ou plus récent est nécessaire pour lancer PyQ sans l'exécutable :
 
     python pyq.py exemples/bonjour.pyq
 
-## 🧪 Premier programme
+##  Premier programme
 
 Crée un fichier appelé `bonjour.pyq` :
 
@@ -133,7 +133,7 @@ Depuis les sources, tu peux aussi le lancer avec :
 
     python pyq.py bonjour.pyq
 
-## 📚 Documentation
+##  Documentation
 
 La documentation complète de PyQ explique le langage progressivement, avec des exemples et des explications sur son fonctionnement.
 
@@ -159,7 +159,7 @@ La documentation contient notamment :
 - La syntaxe complète de PyQ
 - Le fonctionnement interne du langage
 
-## 📁 Structure du projet
+##  Structure du projet
 
     PyQ/
     ├── README.md
@@ -205,7 +205,7 @@ La documentation contient notamment :
         ├── ast.py
         └── interpreter.py
 
-## 🧠 Fonctionnement
+##  Fonctionnement
 
 PyQ suit une architecture classique de langage interprété :
 
@@ -233,7 +233,7 @@ Enfin, l'interpréteur exécute directement cette structure.
 
 PyQ n'est donc pas simplement un programme qui traduit du code PyQ en Python.
 
-## 🎯 Objectif
+##  Objectif
 
 PyQ est actuellement en développement.
 
@@ -248,19 +248,19 @@ L'objectif est de construire progressivement un langage de programmation francop
 - davantage d'outils pour les développeurs
 - un environnement d'exécution plus complet
 
-## 📌 Version actuelle
+##  Version actuelle
 
 **PyQ 0.9**
 
 PyQ 0.9 continue de renforcer les fondations du langage avec notamment les nombres décimaux, `nul`, les dictionnaires, les méthodes de listes et de chaînes, les tranches, les affectations composées, les opérateurs d'appartenance et d'identité ainsi qu'une gestion plus complète des erreurs.
 
-## 🚀 Prochaine étape
+##  Prochaine étape
 
 **PyQ 1.0** sera une étape importante du développement du langage.
 
 L'objectif est de continuer à consolider les fonctionnalités existantes et de préparer PyQ à accueillir des programmes de plus en plus complets.
 
-## 👤 Auteur
+##  Auteur
 
 **LaBanane415**
 
@@ -268,13 +268,13 @@ Développement :
 
 **Nolabjfjdj**
 
-## 📄 Licence
+##  Licence
 
 PyQ est distribué sous licence MIT.
 
 **[→ Consulter la licence complète](LICENSE)**
 
-## 📚 Documentation complète
+##  Documentation complète
 
 **[→ Apprendre PyQ et consulter la référence du langage](documentation.md)**
 
