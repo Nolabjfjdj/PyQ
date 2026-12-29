@@ -14,6 +14,8 @@ from pyq.ast import (
     AttributeAccess,
     AttributeAssignment,
     StringLiteral,
+    BytesLiteral,
+    FormattedString,
     NumberLiteral,
     BooleanLiteral,
     NullLiteral,
@@ -215,6 +217,28 @@ class Interpreter:
 
     def execute_StringLiteral(self, node):
         return node.value
+
+    def execute_BytesLiteral(self, node):
+        return node.value
+
+    def execute_FormattedString(self, node):
+        result = []
+        for kind, value, conversion, format_spec in node.parts:
+            if kind == "literal":
+                result.append(value)
+                continue
+            formatted = self.execute(value)
+            if conversion == "s":
+                formatted = str(formatted)
+            elif conversion == "r":
+                formatted = repr(formatted)
+            elif conversion == "a":
+                formatted = ascii(formatted)
+            try:
+                result.append(format(formatted, format_spec or ""))
+            except (TypeError, ValueError) as error:
+                raise PyQRuntimeError("Format invalide dans une chaîne formatée", node) from error
+        return "".join(result)
 
     def execute_NumberLiteral(self, node):
         return node.value
@@ -522,7 +546,7 @@ class Interpreter:
                 node
             )
 
-        if not isinstance(target, (str, list, tuple)):
+        if not isinstance(target, (str, bytes, list, tuple)):
             raise PyQRuntimeError(
                 "La découpe est disponible uniquement pour les chaînes, les listes et les tuples",
                 node
@@ -2675,6 +2699,9 @@ class Interpreter:
             if node.operator == "**":
                 return left ** right
 
+            if node.operator == "@":
+                return left @ right
+
             if node.operator == "&":
                 return left & right
 
@@ -2980,6 +3007,9 @@ class Interpreter:
 
         if isinstance(value, str):
             return value
+
+        if isinstance(value, bytes):
+            return repr(value)
 
         if isinstance(value, list):
             return (
