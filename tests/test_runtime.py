@@ -435,7 +435,7 @@ class PyQRuntimeTests(unittest.TestCase):
             ["[(5, a), (6, b), (7, c)]", "[(0, P), (1, y), (2, Q)]"]
         )
 
-    def test_collection_utilities(self):
+    # PyQ's display format intentionally omits quotes around string values.\n    def test_collection_utilities(self):
         result = self.run_program(
             "afficher(zipper([1, 2, 3], [\"a\", \"b\"]))\n"
             "afficher(aplatir([[1, 2], [3], 4, (5, 6)]))\n"
