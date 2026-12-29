@@ -48,6 +48,10 @@ jobs:
         run: |
           python -m pip install .
           python -c "import pyq; assert pyq.__version__ == '1.0.0'"
+      - name: Install source distribution and verify the CLI
+        run: |
+          python -m pip install --force-reinstall --no-deps dist/*.tar.gz
+          pyq --version
       - name: Install wheel and verify the CLI
         run: |
           python -m pip install --force-reinstall dist/*.whl
