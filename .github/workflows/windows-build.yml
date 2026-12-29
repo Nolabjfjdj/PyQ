@@ -15,10 +15,27 @@ permissions:
   contents: read
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+  prepare-source:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Stage runtime and installer sources
+        run: |
+          mkdir -p "$RUNNER_TEMP/pyq-source"
+          cp -R pyq pyq.py pyq.spec pyproject.toml README.md LICENSE installer "$RUNNER_TEMP/pyq-source/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PyQ-build-source
+          path: ${{ runner.temp }}/pyq-source
+
+  build-windows:
+    runs-on: windows-latest
+    needs: prepare-source
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PyQ-build-source
+          path: .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
