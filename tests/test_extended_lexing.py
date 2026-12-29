@@ -63,6 +63,9 @@ class ExtendedLexingTests(unittest.TestCase):
         with self.assertRaisesRegex(SyntaxError, "inattendu"):
             Lexer("afficher([1, 2)\n").tokenize()
 
+    def test_french_identity_operator_is_not_read_as_an_open_string(self):
+        self.assertEqual(self.run_program("afficher(1 n'est pas 2)\n"), ["vrai"])
+
     def test_bitwise_operators_and_precedence(self):
         self.assertEqual(
             self.run_program(
