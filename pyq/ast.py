@@ -18,6 +18,18 @@ class StringLiteral(Node):
 
 
 @dataclass
+class BytesLiteral(Node):
+    value: bytes
+    line: int | None = None
+
+
+@dataclass
+class FormattedString(Node):
+    parts: list
+    line: int | None = None
+
+
+@dataclass
 class NumberLiteral(Node):
     value: int | float
     line: int | None = None
