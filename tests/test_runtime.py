@@ -427,8 +427,8 @@ class PyQRuntimeTests(unittest.TestCase):
 
     def test_enumerer_with_start_index(self):
         result = self.run_program(
-            "afficher(enumerer([\\"a\\", \\"b\\", \\"c\\"], 5))\n"
-            "afficher(enumerer(\\"PyQ\\"))\n"
+            "afficher(enumerer([\"a\", \"b\", \"c\"], 5))\n"
+            "afficher(enumerer(\"PyQ\"))\n"
         )
         self.assertEqual(
             result,
