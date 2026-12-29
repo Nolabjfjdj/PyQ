@@ -1,4 +1,4 @@
-import json
+﻿import json
 from datetime import date, datetime, timedelta
 import math
 import random
@@ -23,6 +23,8 @@ from pyq.ast import (
     ListComprehension,
     DictLiteral,
     DictComprehension,
+    SetLiteral,
+    SetComprehension,
     IndexAccess,
     SliceAccess,
     MethodCall,
@@ -30,6 +32,8 @@ from pyq.ast import (
     NamedArgument,
     ImportStatement,
     VariableAssignment,
+    StarredTarget,
+    UnpackAssignment,
     CompoundAssignment,
     IndexAssignment,
     FunctionDefinition,
@@ -37,6 +41,7 @@ from pyq.ast import (
     RaiseStatement,
     BinaryOperation,
     Comparison,
+    ComparisonChain,
     LogicalOperation,
     UnaryOperation,
     IfStatement,
@@ -69,12 +74,16 @@ class ContinueSignal(Exception):
 
 
 class Function:
-    def __init__(self, name, parameters, body, closure, defaults):
+    def __init__(self, name, parameters, body, closure, defaults, signature=None):
         self.name = name
         self.parameters = parameters
         self.body = body
         self.closure = closure
         self.defaults = defaults
+        self.signature = signature or {
+            "positional_only": [], "positional_or_keyword": list(parameters),
+            "keyword_only": [], "vararg": None, "kwarg": None,
+        }
         self.is_static = False
         self.is_property = False
         self.is_classmethod = False
@@ -335,6 +344,19 @@ class Interpreter:
 
         return result
 
+    def execute_SetLiteral(self, node):
+        result = set()
+        for element_node in node.elements:
+            value = self.execute(element_node)
+            try:
+                result.add(value)
+            except TypeError as error:
+                raise PyQRuntimeError(
+                    "Un élément d'ensemble doit être immuable",
+                    node
+                ) from error
+        return result
+
     def execute_DictComprehension(self, node):
         iterable = self.execute(node.iterable)
 
@@ -374,6 +396,40 @@ class Interpreter:
         finally:
             self.environment = previous_environment
 
+        return result
+
+    def execute_SetComprehension(self, node):
+        iterable = self.execute(node.iterable)
+        try:
+            values = iter(iterable)
+        except TypeError as error:
+            raise PyQRuntimeError(
+                "La valeur utilisée dans une compréhension d'ensemble n'est pas parcourable",
+                node
+            ) from error
+
+        result = set()
+        previous_environment = self.environment
+        comprehension_environment = Environment(previous_environment)
+        self.environment = comprehension_environment
+        try:
+            for value in values:
+                comprehension_environment.define(node.variable, value)
+                if (
+                    node.condition is not None
+                    and not self.is_truthy(self.execute(node.condition))
+                ):
+                    continue
+                element = self.execute(node.element)
+                try:
+                    result.add(element)
+                except TypeError as error:
+                    raise PyQRuntimeError(
+                        "Un élément de compréhension d'ensemble doit être immuable",
+                        node
+                    ) from error
+        finally:
+            self.environment = previous_environment
         return result
 
     def execute_IndexAccess(self, node):
@@ -2333,52 +2389,51 @@ class Interpreter:
 
     def invoke_function(self, function, arguments, node=None, named_arguments=None, method_owner=None, method_instance=None):
         named_arguments = named_arguments or {}
-        if len(arguments) > len(function.parameters):
-            raise PyQRuntimeError(
-                f"La fonction {function.name} attend au maximum {len(function.parameters)} argument(s)",
-                node
-            )
-
-        parameter_names = set(function.parameters)
+        signature = function.signature
+        positional_only = signature["positional_only"]
+        positional_or_keyword = signature["positional_or_keyword"]
+        keyword_only = signature["keyword_only"]
+        positional_names = positional_only + positional_or_keyword
         parameter_values = {}
-
-        for index, value in enumerate(arguments):
-            parameter_values[function.parameters[index]] = value
-
+        for index, value in enumerate(arguments[:len(positional_names)]):
+            parameter_values[positional_names[index]] = value
+        if len(arguments) > len(positional_names) and signature["vararg"] is None:
+            raise PyQRuntimeError(f"La fonction {function.name} reçoit trop d'arguments positionnels", node)
+        extra_positional = tuple(arguments[len(positional_names):])
+        extra_named = {}
         for name, value in named_arguments.items():
-            if name not in parameter_names:
-                raise PyQRuntimeError(
-                    f"La fonction {function.name} n'a pas de paramètre nommé : {name}",
-                    node
-                )
-            if name in parameter_values:
-                raise PyQRuntimeError(
-                    f"L'argument {name} a été fourni plusieurs fois",
-                    node
-                )
-            parameter_values[name] = value
-
-        required_count = len(function.parameters) - len(function.defaults)
-        missing_required = [
-            parameter
-            for parameter in function.parameters[:required_count]
-            if parameter not in parameter_values
-        ]
-        if missing_required:
-            raise PyQRuntimeError(
-                f"La fonction {function.name} a des paramètres obligatoires manquants : {', '.join(missing_required)}",
-                node
-            )
-
-        function_environment = Environment(function.closure)
-        default_start = required_count
-        for index, parameter in enumerate(function.parameters):
-            if parameter in parameter_values:
-                value = parameter_values[parameter]
+            if name in positional_only:
+                if signature["kwarg"] is None:
+                    raise PyQRuntimeError(f"{name} est un paramètre positionnel uniquement", node)
+                extra_named[name] = value
+            elif name not in positional_or_keyword and name not in keyword_only:
+                if signature["kwarg"] is None:
+                    raise PyQRuntimeError(f"La fonction {function.name} n'a pas de paramètre nommé : {name}", node)
+                extra_named[name] = value
+            elif name in parameter_values:
+                raise PyQRuntimeError(f"L'argument {name} a été fourni plusieurs fois", node)
             else:
-                value = function.defaults[index - default_start]
-            function_environment.define(parameter, value)
+                parameter_values[name] = value
 
+        defaults_by_name = function.defaults
+        if isinstance(defaults_by_name, list):
+            defaults_by_name = {}
+            defaults_start = len(positional_names) - len(function.defaults)
+            for index, value in enumerate(function.defaults):
+                defaults_by_name[positional_names[defaults_start + index]] = value
+        missing = [name for name in positional_names + keyword_only
+                   if name not in parameter_values and name not in defaults_by_name]
+        if missing:
+            raise PyQRuntimeError(
+                f"La fonction {function.name} a des paramètres obligatoires manquants : {', '.join(missing)}", node
+            )
+        function_environment = Environment(function.closure)
+        for parameter in positional_names + keyword_only:
+            function_environment.define(parameter, parameter_values.get(parameter, defaults_by_name.get(parameter)))
+        if signature["vararg"]:
+            function_environment.define(signature["vararg"], extra_positional)
+        if signature["kwarg"]:
+            function_environment.define(signature["kwarg"], extra_named)
         previous_environment = self.environment
         self.environment = function_environment
         if method_owner is not None and method_instance is not None:
@@ -2403,6 +2458,62 @@ class Interpreter:
         )
 
         return value
+
+    def execute_UnpackAssignment(self, node):
+        value = self.execute(node.value)
+        self.assign_unpack_targets(node.targets, value, node)
+        return value
+
+    def assign_unpack_targets(self, targets, value, node):
+        try:
+            values = list(value)
+        except TypeError as error:
+            raise PyQRuntimeError(
+                "La valeur affectée n'est pas parcourable",
+                node
+            ) from error
+
+        starred = [
+            index for index, target in enumerate(targets)
+            if isinstance(target, StarredTarget)
+        ]
+        if len(starred) > 1:
+            raise PyQRuntimeError(
+                "Une affectation ne peut contenir qu'une cible étoilée par niveau",
+                node
+            )
+
+        if not starred:
+            if len(values) != len(targets):
+                raise PyQRuntimeError(
+                    f"Déballage impossible : {len(targets)} cible(s) pour {len(values)} valeur(s)",
+                    node
+                )
+            assigned = values
+        else:
+            star = starred[0]
+            required = len(targets) - 1
+            if len(values) < required:
+                raise PyQRuntimeError(
+                    f"Déballage impossible : au moins {required} valeur(s) attendue(s)",
+                    node
+                )
+            tail_count = len(targets) - star - 1
+            assigned = (
+                values[:star]
+                + [values[star:len(values) - tail_count if tail_count else None]]
+                + (values[-tail_count:] if tail_count else [])
+            )
+
+        for target, assigned_value in zip(targets, assigned):
+            if isinstance(target, StarredTarget):
+                target = target.target
+            if isinstance(target, list):
+                self.assign_unpack_targets(target, assigned_value, node)
+            elif isinstance(target, str):
+                self.environment.set(target, assigned_value)
+            else:
+                raise PyQRuntimeError("Cible de déballage invalide", node)
 
     def execute_CompoundAssignment(self, node):
         current = self.environment.get(node.name)
@@ -2478,20 +2589,21 @@ class Interpreter:
 
     def execute_FunctionDefinition(self, node):
         parameters = []
-        defaults = []
+        defaults = {}
 
         for parameter, default_node in node.parameters:
             parameters.append(parameter)
 
             if default_node is not None:
-                defaults.append(self.execute(default_node))
+                defaults[parameter] = self.execute(default_node)
 
         function = Function(
             node.name,
             parameters,
             node.body,
             self.environment,
-            defaults
+            defaults,
+            node.signature
         )
         function.is_static = node.is_static
         function.is_property = node.is_property
@@ -2570,36 +2682,38 @@ class Interpreter:
     def execute_Comparison(self, node):
         left = self.execute(node.left)
         right = self.execute(node.right)
+        return self.compare_values(left, node.operator, right, node)
 
+    def compare_values(self, left, operator, right, node):
         try:
-            if node.operator == "==":
+            if operator == "==":
                 return left == right
 
-            if node.operator == "!=":
+            if operator == "!=":
                 return left != right
 
-            if node.operator == ">":
+            if operator == ">":
                 return left > right
 
-            if node.operator == "<":
+            if operator == "<":
                 return left < right
 
-            if node.operator == ">=":
+            if operator == ">=":
                 return left >= right
 
-            if node.operator == "<=":
+            if operator == "<=":
                 return left <= right
 
-            if node.operator == "est":
+            if operator == "est":
                 return left is right
 
-            if node.operator == "n'est pas":
+            if operator == "n'est pas":
                 return left is not right
 
-            if node.operator == "dans":
+            if operator == "dans":
                 return left in right
 
-            if node.operator == "pas dans":
+            if operator == "pas dans":
                 return left not in right
 
         except TypeError:
@@ -2610,26 +2724,35 @@ class Interpreter:
 
         raise PyQRuntimeError(
             f"Opérateur de comparaison inconnu : "
-            f"{node.operator}",
+            f"{operator}",
             node
         )
+
+    def execute_ComparisonChain(self, node):
+        left = self.execute(node.operands[0])
+
+        for operator, right_node in zip(node.operators, node.operands[1:]):
+            right = self.execute(right_node)
+            if not self.compare_values(left, operator, right, node):
+                return False
+            left = right
+
+        return True
 
     def execute_LogicalOperation(self, node):
         left = self.execute(node.left)
 
         if node.operator == "et":
             if not self.is_truthy(left):
-                return False
+                return left
 
-            right = self.execute(node.right)
-            return self.is_truthy(right)
+            return self.execute(node.right)
 
         if node.operator == "ou":
             if self.is_truthy(left):
-                return True
+                return left
 
-            right = self.execute(node.right)
-            return self.is_truthy(right)
+            return self.execute(node.right)
 
         raise PyQRuntimeError(
             f"Opérateur logique inconnu : {node.operator}",
@@ -2824,9 +2947,6 @@ class Interpreter:
 
         if isinstance(value, str):
             return value
-
-        if isinstance(value, float) and value.is_integer():
-            return str(int(value))
 
         if isinstance(value, list):
             return (
