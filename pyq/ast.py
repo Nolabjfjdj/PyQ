@@ -128,6 +128,13 @@ class NamedArgument(Node):
 
 
 @dataclass
+class ArgumentExpansion(Node):
+    value: Node
+    kind: str
+    line: int | None = None
+
+
+@dataclass
 class FunctionCall(Node):
     name: str
     arguments: list
