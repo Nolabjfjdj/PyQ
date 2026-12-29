@@ -21,6 +21,7 @@ from .ast import (
     MethodCall,
     FunctionCall,
     NamedArgument,
+    ArgumentExpansion,
     ImportStatement,
     VariableAssignment,
     StarredTarget,
@@ -812,30 +813,7 @@ class Parser:
 
         self.expect("LPAREN")
 
-        arguments = []
-
-        if self.current().type != "RPAREN":
-            while True:
-                if (
-                    self.current().type == "IDENTIFIER"
-                    and self.tokens[self.position + 1].type == "EQUALS"
-                ):
-                    name_token = self.advance()
-                    self.advance()
-                    arguments.append(
-                        NamedArgument(
-                            name_token.value,
-                            self.parse_expression(),
-                            line=name_token.position
-                        )
-                    )
-                else:
-                    arguments.append(self.parse_expression())
-
-                if self.current().type != "COMMA":
-                    break
-
-                self.advance()
+        arguments = self.parse_call_arguments()
 
         self.expect("RPAREN")
 
@@ -843,6 +821,27 @@ class Parser:
             name,
             arguments
         )
+
+    def parse_call_arguments(self):
+        arguments = []
+        if self.current().type != "RPAREN":
+            while True:
+                token = self.current()
+                if token.type in ("STAR", "DOUBLE_STAR"):
+                    kind = "keyword" if self.advance().type == "DOUBLE_STAR" else "positional"
+                    arguments.append(ArgumentExpansion(self.parse_expression(), kind, line=token.position))
+                elif self.current().type == "IDENTIFIER" and self.tokens[self.position + 1].type == "EQUALS":
+                    name_token = self.advance()
+                    self.advance()
+                    arguments.append(NamedArgument(name_token.value, self.parse_expression(), line=name_token.position))
+                else:
+                    arguments.append(self.parse_expression())
+                if self.current().type != "COMMA":
+                    break
+                self.advance()
+                if self.current().type == "RPAREN":
+                    break
+        return arguments
 
     def parse_expression(self):
         return self.parse_or()
@@ -1110,32 +1109,7 @@ class Parser:
 
             elif self.current().type == "LPAREN":
                 self.advance()
-
-                arguments = []
-
-                if self.current().type != "RPAREN":
-                    while True:
-                        if (
-                            self.current().type == "IDENTIFIER"
-                            and self.tokens[self.position + 1].type == "EQUALS"
-                        ):
-                            name_token = self.advance()
-                            self.advance()
-                            arguments.append(
-                                NamedArgument(
-                                    name_token.value,
-                                    self.parse_expression(),
-                                    line=name_token.position
-                                )
-                            )
-                        else:
-                            arguments.append(self.parse_expression())
-
-                        if self.current().type != "COMMA":
-                            break
-
-                        self.advance()
-
+                arguments = self.parse_call_arguments()
                 self.expect("RPAREN")
 
                 expression = FunctionCall(
@@ -1285,13 +1259,7 @@ class Parser:
 
                 if self.current().type == "LPAREN":
                     self.advance()
-                    arguments = []
-                    if self.current().type != "RPAREN":
-                        while True:
-                            arguments.append(self.parse_expression())
-                            if self.current().type != "COMMA":
-                                break
-                            self.advance()
+                    arguments = self.parse_call_arguments()
                     self.expect("RPAREN")
                     expression = MethodCall(expression, name, arguments, line=token.position)
                 else:
@@ -1453,4 +1421,3 @@ class Parser:
             self.skip_newlines()
         self.expect("RBRACE")
         return SetLiteral(elements, line=token.position)
-
