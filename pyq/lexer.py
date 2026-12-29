@@ -111,8 +111,14 @@ class Lexer:
                     continue
                 end_index, value = end
                 triple_value.append(value)
-                kind = "FSTRING" if "f" in triple_prefix else "STRING"
-                self.tokens.append(Token(kind, "".join(triple_value), triple_start_line))
+                kind = "FSTRING" if "f" in triple_prefix else "BYTES" if "b" in triple_prefix else "STRING"
+                if kind == "BYTES":
+                    try:
+                        value = "".join(triple_value).encode("ascii")
+                    except UnicodeEncodeError as error:
+                        raise SyntaxError("Une chaîne d'octets ne peut contenir que des caractères ASCII") from error
+                    triple_value = []
+                self.tokens.append(Token(kind, value if kind == "BYTES" else "".join(triple_value), triple_start_line))
                 triple_quote = None
                 triple_value = []
                 raw_line = raw_line[end_index:]
@@ -289,7 +295,7 @@ class Lexer:
                 if "b" in prefix:
                     kind = "BYTES"
                     try:
-                        value = value.encode("latin-1")
+                        value = value.encode("ascii")
                     except UnicodeEncodeError as error:
                         raise SyntaxError("Une chaîne d'octets ne peut contenir que des caractères ASCII") from error
                 self.tokens.append(Token(kind, value, line_number))
