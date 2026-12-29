@@ -53,6 +53,6 @@ jobs:
           python -m pip install --force-reinstall dist/*.whl
           pyq --version
           cat > wheel-smoke.pyq <<'PYQ'
-afficher("PyQ wheel OK")
-PYQ
+          afficher("PyQ wheel OK")
+          PYQ
           pyq wheel-smoke.pyq
