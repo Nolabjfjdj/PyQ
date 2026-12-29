@@ -99,7 +99,7 @@ PyQ prend actuellement en charge :
 
 ### Windows
 
-Quand un installateur est publié, télécharge **PyQ-Setup** depuis la page [Releases](https://github.com/Nolabjfjdj/PyQ/releases), puis lance-le. Il installe `pyq.exe` dans le profil Windows et ajoute automatiquement le dossier au `PATH` utilisateur.
+Télécharge l'artefact **PyQ-Windows-Installer** depuis les [builds Windows](https://github.com/Nolabjfjdj/PyQ/actions/workflows/windows-build.yml), décompresse le ZIP et lance `PyQ-Setup-0.9.0-windows-x64.exe`. L'installateur place `pyq.exe` dans le profil Windows et ajoute le dossier au `PATH` utilisateur. Les versions publiées seront aussi disponibles dans [Releases](https://github.com/Nolabjfjdj/PyQ/releases).
 
 Ferme puis rouvre le terminal, puis vérifie l'installation :
 
@@ -125,7 +125,11 @@ Crée un fichier appelé `bonjour.pyq` :
 
     afficher("Bonjour le monde !")
 
-Puis exécute-le avec :
+Puis exécute-le avec la commande installée :
+
+    pyq bonjour.pyq
+
+Depuis les sources, tu peux aussi le lancer avec :
 
     python pyq.py bonjour.pyq
 
@@ -271,3 +275,5 @@ PyQ est distribué sous licence MIT.
 ## 📚 Documentation complète
 
 **[→ Apprendre PyQ et consulter la référence du langage](documentation.md)**
+
+Les nouveautés de chaque version sont consignées dans le [journal des modifications](CHANGELOG.md).
