@@ -251,6 +251,8 @@ class Parser:
             "PLUS_EQUALS", "MINUS_EQUALS", "STAR_EQUALS",
             "SLASH_EQUALS", "MODULO_EQUALS",
             "DOUBLE_SLASH_EQUALS", "DOUBLE_STAR_EQUALS",
+            "LEFT_SHIFT_EQUALS", "RIGHT_SHIFT_EQUALS",
+            "AMPERSAND_EQUALS", "PIPE_EQUALS", "CARET_EQUALS",
         ):
             statement = self.parse_compound_assignment()
 
@@ -784,6 +786,8 @@ class Parser:
             "STAR_EQUALS": "*", "SLASH_EQUALS": "/",
             "MODULO_EQUALS": "%", "DOUBLE_SLASH_EQUALS": "//",
             "DOUBLE_STAR_EQUALS": "**",
+            "LEFT_SHIFT_EQUALS": "<<", "RIGHT_SHIFT_EQUALS": ">>",
+            "AMPERSAND_EQUALS": "&", "PIPE_EQUALS": "|", "CARET_EQUALS": "^",
         }
         value = self.parse_expression()
         return CompoundAssignment(name, operators[token.type], value)
@@ -887,7 +891,7 @@ class Parser:
         return expression
 
     def parse_comparison(self):
-        operands = [self.parse_addition()]
+        operands = [self.parse_bitwise_or()]
         operators = []
         token_line = self.current().position
 
@@ -937,7 +941,7 @@ class Parser:
             if not operators:
                 token_line = token.position
             operators.append(operator)
-            operands.append(self.parse_addition())
+            operands.append(self.parse_bitwise_or())
 
         if not operators:
             return operands[0]
@@ -945,7 +949,38 @@ class Parser:
             return Comparison(operands[0], operators[0], operands[1], line=token_line)
         return ComparisonChain(operands, operators, line=token_line)
 
+    def parse_bitwise_or(self):
+        expression = self.parse_bitwise_xor()
+        while self.current().type == "PIPE":
+            token = self.advance()
+            expression = BinaryOperation(expression, "|", self.parse_bitwise_xor(), line=token.position)
+        return expression
+
+    def parse_bitwise_xor(self):
+        expression = self.parse_bitwise_and()
+        while self.current().type == "CARET":
+            token = self.advance()
+            expression = BinaryOperation(expression, "^", self.parse_bitwise_and(), line=token.position)
+        return expression
+
+    def parse_bitwise_and(self):
+        expression = self.parse_shift()
+        while self.current().type == "AMPERSAND":
+            token = self.advance()
+            expression = BinaryOperation(expression, "&", self.parse_shift(), line=token.position)
+        return expression
+
+    def parse_shift(self):
+        expression = self.parse_addition()
+        while self.current().type in ("LEFT_SHIFT", "RIGHT_SHIFT"):
+            token = self.advance()
+            expression = BinaryOperation(expression, token.value, self.parse_addition(), line=token.position)
+        return expression
+
     def parse_unary(self):
+        if self.current().type == "TILDE":
+            token = self.advance()
+            return UnaryOperation("~", self.parse_unary(), line=token.position)
         if (
             self.current().type == "IDENTIFIER"
             and self.current().value == "non"
