@@ -1,0 +1,114 @@
+import contextlib
+import io
+import unittest
+
+from pyq.interpreter import Interpreter
+from pyq.lexer import Lexer
+from pyq.parser import Parser
+
+
+class ExtendedLexingTests(unittest.TestCase):
+    def run_program(self, source):
+        output = io.StringIO()
+        program = Parser(Lexer(source).tokenize()).parse()
+        with contextlib.redirect_stdout(output):
+            Interpreter().execute(program)
+        return output.getvalue().splitlines()
+
+    def test_single_quotes_and_escaped_quotes(self):
+        self.assertEqual(
+            self.run_program("afficher('PyQ')\nafficher('l\\'été')\n"),
+            ["PyQ", "l'été"],
+        )
+
+    def test_common_and_unicode_escapes(self):
+        self.assertEqual(
+            self.run_program('afficher("a\\tb")\nafficher("caf\\u00e9")\n'),
+            ["a\tb", "café"],
+        )
+
+    def test_raw_strings_preserve_backslashes(self):
+        self.assertEqual(
+            self.run_program('afficher(r"a\\nb")\n'),
+            [r"a\nb"],
+        )
+
+    def test_triple_quoted_multiline_string(self):
+        source = "message = '''premier\nsecond\ntroisième'''\nafficher(message)\n"
+        self.assertEqual(
+            self.run_program(source),
+            ["premier", "second", "troisième"],
+        )
+
+    def test_python_numeric_literal_forms(self):
+        self.assertEqual(
+            self.run_program(
+                "afficher(0xff + 0b10 + 0o7)\n"
+                "afficher(1_000 + 1.25e2)\n"
+                "afficher(3.5j + 1j)\n"
+            ),
+            ["264", "1125.0", "4.5j"],
+        )
+
+    def test_indentation_uses_tab_stops_without_slicing_source_wrongly(self):
+        self.assertEqual(
+            self.run_program("si vrai:\n\tafficher('ok')\n"),
+            ["ok"],
+        )
+
+    def test_unmatched_delimiters_are_reported(self):
+        with self.assertRaisesRegex(SyntaxError, "inattendu"):
+            Lexer("afficher([1, 2)\n").tokenize()
+    def test_comparison_chains_evaluate_operands_once_and_in_order(self):
+        source = (
+            "fonction suivant_compte():\n"
+            "    compteur = compteur + 1\n"
+            "    retourner compteur\n"
+            "compteur = 0\n"
+            "afficher(1 < 2 < 3)\n"
+            "afficher(1 < 3 < 2)\n"
+            "afficher(suivant_compte() < suivant_compte() < suivant_compte())\n"
+            "afficher(compteur)\n"
+        )
+        self.assertEqual(self.run_program(source), ["vrai", "faux", "vrai", "3"])
+
+    def test_and_or_return_operands_like_python(self):
+        self.assertEqual(
+            self.run_program('afficher(0 ou "valeur")\nafficher(7 et "suite")\n'),
+            ["valeur", "suite"],
+        )
+
+    def test_set_literals_and_comprehensions(self):
+        source = (
+            "nombres = {3, 1, 3, 2}\n"
+            "pairs = {n pour n dans [1, 2, 3, 4] si n % 2 == 0}\n"
+            "afficher(nombres)\n"
+            "afficher(pairs)\n"
+            "afficher({})\n"
+            "afficher(type_de({}))\n"
+        )
+        self.assertEqual(
+            self.run_program(source),
+            ["{1, 2, 3}", "{2, 4}", "{}", "dictionnaire"],
+        )
+
+    def test_tuple_assignment_unpacking_and_starred_targets(self):
+        source = (
+            "a, b = 1, 2\n"
+            "premier, *milieu, dernier = [3, 4, 5, 6]\n"
+            "debut, (gauche, droite) = [7, (8, 9)]\n"
+            "afficher(a + b)\n"
+            "afficher(milieu)\n"
+            "afficher(premier + dernier)\n"
+            "afficher(debut + gauche + droite)\n"
+        )
+        self.assertEqual(self.run_program(source), ["3", "[4, 5]", "9", "24"])
+
+    def test_unpacking_length_mismatch_is_a_pyq_runtime_error(self):
+        with self.assertRaisesRegex(Exception, "Déballage impossible"):
+            self.run_program("a, b = [1]\n")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
