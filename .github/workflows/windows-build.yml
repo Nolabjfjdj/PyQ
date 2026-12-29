@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "pyq.py"
+      - "pyq_launcher.py"
       - "pyq/**"
       - "pyproject.toml"
       - "pyq.spec"
@@ -22,7 +23,7 @@ jobs:
       - name: Stage runtime and installer sources
         run: |
           mkdir -p "$RUNNER_TEMP/pyq-source"
-          cp -R pyq pyq.py pyq.spec pyproject.toml README.md LICENSE installer "$RUNNER_TEMP/pyq-source/"
+          cp -R pyq pyq.py pyq_launcher.py pyq.spec pyproject.toml README.md LICENSE installer "$RUNNER_TEMP/pyq-source/"
       - uses: actions/upload-artifact@v4
         with:
           name: PyQ-build-source
