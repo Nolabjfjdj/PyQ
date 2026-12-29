@@ -155,6 +155,8 @@ La documentation complète de PyQ explique le langage progressivement, avec des 
 
 Consulte aussi le [journal des modifications](CHANGELOG.md) pour découvrir les nouveautés de chaque version.
 
+Les [notes de publication 1.0.0](RELEASE_NOTES_1.0.0.md) résument les changements de cette version. Les [instructions de contribution](CONTRIBUTING.md) décrivent les vérifications à lancer.
+
 La documentation contient notamment :
 
 - Les bases du langage
