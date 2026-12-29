@@ -40,6 +40,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Confirm staged runtime sources
+        shell: pwsh
+        run: |
+          Get-ChildItem pyq -Name
+          python -c "from pyq.interpreter import Interpreter; print('PyQ runtime import OK')"
       - name: Build standalone executable
         shell: pwsh
         run: |
