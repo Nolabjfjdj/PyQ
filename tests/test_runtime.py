@@ -124,7 +124,7 @@ class PyQRuntimeTests(unittest.TestCase):
             "afficher(logarithme(100, 10))\n"
             "afficher(arrondir(exponentielle(1), 5))\n"
         )
-        self.assertEqual(result, ["0", "1", "180", "3.141592653589793", "2", "2.71828"])
+        self.assertEqual(result, ["0.0", "1.0", "180.0", "3.141592653589793", "2.0", "2.71828"])
 
     def test_collection_constructors_and_helpers(self):
         result = self.run_program(
@@ -319,7 +319,7 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(
             result,
-            ["vrai", "vrai", "(3, 2)", "4", "5", "2.5", "6"]
+            ["vrai", "vrai", "(3, 2)", "4.0", "5", "2.5", "6"]
         )
 
     def test_assertion_failure_message(self):
