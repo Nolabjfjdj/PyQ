@@ -30,6 +30,7 @@ from pyq.ast import (
     MethodCall,
     FunctionCall,
     NamedArgument,
+    ArgumentExpansion,
     ImportStatement,
     VariableAssignment,
     StarredTarget,
@@ -536,39 +537,63 @@ class Interpreter:
                 node
             )
 
+    def evaluate_call_arguments(self, node):
+        positional = []
+        named = {}
+        for argument in node.arguments:
+            if isinstance(argument, ArgumentExpansion):
+                value = self.execute(argument.value)
+                if argument.kind == "positional":
+                    try:
+                        positional.extend(value)
+                    except TypeError as error:
+                        raise PyQRuntimeError("L'argument précédé de '*' doit être parcourable", node) from error
+                else:
+                    if not isinstance(value, dict):
+                        raise PyQRuntimeError("L'argument précédé de '**' doit être un dictionnaire", node)
+                    for key, item in value.items():
+                        if not isinstance(key, str):
+                            raise PyQRuntimeError("Les clés de '**' doivent être des chaînes", node)
+                        if key in named:
+                            raise PyQRuntimeError(f"Argument nommé fourni plusieurs fois : {key}", node)
+                        named[key] = item
+            elif isinstance(argument, NamedArgument):
+                if argument.name in named:
+                    raise PyQRuntimeError(f"Argument nommé fourni plusieurs fois : {argument.name}", node)
+                named[argument.name] = self.execute(argument.value)
+            else:
+                positional.append(self.execute(argument))
+        return positional, named
+
     def execute_MethodCall(self, node):
         target = self.execute(node.target)
-
-        arguments = [
-            self.execute(argument)
-            for argument in node.arguments
-        ]
+        arguments, named_arguments = self.evaluate_call_arguments(node)
 
         if isinstance(target, Instance):
             function, owner = target.class_value.find_method_owner(node.name)
             if function is None:
                 raise PyQRuntimeError(f"Méthode inconnue : {node.name}", node)
             if function.is_static:
-                return self.invoke_function(function, arguments, node)
+                return self.invoke_function(function, arguments, node, named_arguments)
             if function.is_classmethod:
-                return self.invoke_function(function, [target.class_value] + arguments, node)
-            return self.invoke_function(function, [target] + arguments, node, method_owner=owner, method_instance=target)
+                return self.invoke_function(function, [target.class_value] + arguments, node, named_arguments)
+            return self.invoke_function(function, [target] + arguments, node, named_arguments, method_owner=owner, method_instance=target)
 
         if isinstance(target, ClassValue):
             function, owner = target.find_method_owner(node.name)
             if function is None:
                 raise PyQRuntimeError(f"Méthode inconnue : {node.name}", node)
             if function.is_static:
-                return self.invoke_function(function, arguments, node)
+                return self.invoke_function(function, arguments, node, named_arguments)
             if function.is_classmethod:
-                return self.invoke_function(function, [target] + arguments, node)
+                return self.invoke_function(function, [target] + arguments, node, named_arguments)
             raise PyQRuntimeError(f"La méthode {node.name} doit être appelée depuis une instance", node)
 
         if isinstance(target, SuperProxy):
             function, owner = target.class_value.find_method_owner(node.name)
             if function is None:
                 raise PyQRuntimeError(f"Méthode parente inconnue : {node.name}", node)
-            return self.invoke_function(function, [target.instance] + arguments, node, method_owner=owner, method_instance=target.instance)
+            return self.invoke_function(function, [target.instance] + arguments, node, named_arguments, method_owner=owner, method_instance=target.instance)
 
         if isinstance(target, list):
             if node.name == "taille":
@@ -1199,29 +1224,7 @@ class Interpreter:
                 raise PyQRuntimeError("Cette classe ne possède pas de classe parente", node)
             return SuperProxy(instance, owner.base)
 
-        positional_arguments = []
-        named_arguments = {}
-        named_started = False
-
-        for argument in node.arguments:
-            if isinstance(argument, NamedArgument):
-                named_started = True
-
-                if argument.name in named_arguments:
-                    raise PyQRuntimeError(
-                        f"Argument nommé fourni plusieurs fois : {argument.name}",
-                        node
-                    )
-
-                named_arguments[argument.name] = self.execute(argument.value)
-            else:
-                if named_started:
-                    raise PyQRuntimeError(
-                        "Un argument positionnel ne peut pas suivre un argument nommé",
-                        node
-                    )
-
-                positional_arguments.append(self.execute(argument))
+        positional_arguments, named_arguments = self.evaluate_call_arguments(node)
 
         arguments = positional_arguments
 
