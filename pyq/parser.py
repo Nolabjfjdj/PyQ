@@ -5,6 +5,8 @@ from .ast import (
     AttributeAccess,
     AttributeAssignment,
     StringLiteral,
+    BytesLiteral,
+    FormattedString,
     NumberLiteral,
     BooleanLiteral,
     NullLiteral,
@@ -43,6 +45,7 @@ from .ast import (
     ContinueStatement,
     TryStatement,
 )
+from .lexer import Lexer
 
 
 class Parser:
@@ -253,6 +256,7 @@ class Parser:
             "DOUBLE_SLASH_EQUALS", "DOUBLE_STAR_EQUALS",
             "LEFT_SHIFT_EQUALS", "RIGHT_SHIFT_EQUALS",
             "AMPERSAND_EQUALS", "PIPE_EQUALS", "CARET_EQUALS",
+            "AT_EQUALS",
         ):
             statement = self.parse_compound_assignment()
 
@@ -788,6 +792,7 @@ class Parser:
             "DOUBLE_STAR_EQUALS": "**",
             "LEFT_SHIFT_EQUALS": "<<", "RIGHT_SHIFT_EQUALS": ">>",
             "AMPERSAND_EQUALS": "&", "PIPE_EQUALS": "|", "CARET_EQUALS": "^",
+            "AT_EQUALS": "@",
         }
         value = self.parse_expression()
         return CompoundAssignment(name, operators[token.type], value)
@@ -1038,7 +1043,7 @@ class Parser:
     def parse_multiplication(self):
         expression = self.parse_unary()
 
-        while self.current().type in ("STAR", "SLASH", "DOUBLE_SLASH", "MODULO"):
+        while self.current().type in ("STAR", "SLASH", "DOUBLE_SLASH", "MODULO", "AT"):
             token = self.advance()
             right = self.parse_unary()
 
@@ -1078,6 +1083,15 @@ class Parser:
                 line=token.position
             )
 
+            return self.parse_postfix(expression)
+
+        if token.type == "BYTES":
+            self.advance()
+            return self.parse_postfix(BytesLiteral(token.value, line=token.position))
+
+        if token.type == "FSTRING":
+            self.advance()
+            expression = self.parse_formatted_string(token)
             return self.parse_postfix(expression)
 
         if token.type == "NUMBER":
@@ -1208,6 +1222,111 @@ class Parser:
             "expression invalide",
             token
         )
+
+    def parse_formatted_string(self, token):
+        text = token.value
+        parts = []
+        literal = []
+        index = 0
+        while index < len(text):
+            if text.startswith("{{", index):
+                literal.append("{")
+                index += 2
+                continue
+            if text.startswith("}}", index):
+                literal.append("}")
+                index += 2
+                continue
+            if text[index] == "}":
+                self.error("accolade fermante isolée dans une chaîne formatée", token)
+            if text[index] != "{":
+                literal.append(text[index])
+                index += 1
+                continue
+
+            if literal:
+                parts.append(("literal", "".join(literal), None, None))
+                literal = []
+            start = index + 1
+            index = start
+            depth = 0
+            quote = None
+            escaped = False
+            while index < len(text):
+                char = text[index]
+                if quote:
+                    if escaped:
+                        escaped = False
+                    elif char == "\\":
+                        escaped = True
+                    elif char == quote:
+                        quote = None
+                elif char in "'\"":
+                    quote = char
+                elif char in "([":
+                    depth += 1
+                elif char in ")]":
+                    depth -= 1
+                elif char == "}" and depth == 0:
+                    break
+                index += 1
+            if index >= len(text):
+                self.error("champ non terminé dans une chaîne formatée", token)
+            field = text[start:index].strip()
+            if not field:
+                self.error("champ vide dans une chaîne formatée", token)
+            conversion = None
+            format_spec = None
+            split = self.find_fstring_suffix(field)
+            if split is not None:
+                field, suffix_type, suffix_value = field[:split[0]], field[split[1]], field[split[1] + 1:]
+                if suffix_type == "!":
+                    if not suffix_value or suffix_value[0] not in "sra":
+                        self.error("conversion de chaîne formatée inconnue", token)
+                    conversion = suffix_value[0]
+                    if len(suffix_value) > 1:
+                        if suffix_value[1] != ":":
+                            self.error("format de champ invalide", token)
+                        format_spec = suffix_value[2:]
+                else:
+                    format_spec = suffix_value
+            try:
+                nested = Parser(Lexer(field).tokenize())
+                value_node = nested.parse_expression()
+                while nested.current().type == "NEWLINE":
+                    nested.advance()
+                if nested.current().type != "EOF":
+                    self.error("expression invalide dans une chaîne formatée", token)
+            except SyntaxError as error:
+                self.error(f"expression invalide dans une chaîne formatée : {error}", token)
+            parts.append(("expression", value_node, conversion, format_spec))
+            index += 1
+        if literal:
+            parts.append(("literal", "".join(literal), None, None))
+        return FormattedString(parts, line=token.position)
+
+    @staticmethod
+    def find_fstring_suffix(field):
+        depth = 0
+        quote = None
+        escaped = False
+        for index, char in enumerate(field):
+            if quote:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+            elif char in "'\"":
+                quote = char
+            elif char in "([":
+                depth += 1
+            elif char in ")]":
+                depth -= 1
+            elif depth == 0 and char in "!:":
+                return index, index
+        return None
 
     def parse_postfix(self, expression):
         while True:
