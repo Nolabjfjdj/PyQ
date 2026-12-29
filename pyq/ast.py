@@ -76,6 +76,21 @@ class DictComprehension(Node):
 
 
 @dataclass
+class SetLiteral(Node):
+    elements: list
+    line: int | None = None
+
+
+@dataclass
+class SetComprehension(Node):
+    element: Node
+    variable: str
+    iterable: Node
+    condition: Node | None = None
+    line: int | None = None
+
+
+@dataclass
 class IndexAccess(Node):
     target: Node
     index: Node
@@ -127,6 +142,18 @@ class VariableAssignment(Node):
 
 
 @dataclass
+class StarredTarget(Node):
+    target: object
+
+
+@dataclass
+class UnpackAssignment(Node):
+    targets: list
+    value: Node
+    line: int | None = None
+
+
+@dataclass
 class CompoundAssignment(Node):
     name: str
     operator: str
@@ -152,6 +179,7 @@ class FunctionDefinition(Node):
     is_classmethod: bool = False
     property_name: str | None = None
     line: int | None = None
+    signature: dict | None = None
 
 
 @dataclass
@@ -179,6 +207,13 @@ class Comparison(Node):
     left: Node
     operator: str
     right: Node
+    line: int | None = None
+
+
+@dataclass
+class ComparisonChain(Node):
+    operands: list
+    operators: list
     line: int | None = None
 
 
