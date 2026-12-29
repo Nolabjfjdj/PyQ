@@ -1,6 +1,8 @@
 include README.md
 include documentation.md
 include CHANGELOG.md
+include CONTRIBUTING.md
+include RELEASE_NOTES_1.0.0.md
 include LICENSE
 recursive-include exemples *.pyq *.txt
 recursive-include tests *.py
