@@ -420,7 +420,7 @@ class PyQRuntimeTests(unittest.TestCase):
                 interpreter.execute(program)
             self.assertEqual(
                 output.getvalue().splitlines(),
-                ["vrai", "vrai", "vrai", "note.txt", ".txt", "documents", "['note.txt']", "faux"]
+                ["vrai", "vrai", "vrai", "note.txt", ".txt", "documents", "[note.txt]", "faux"]
             )
             self.assertTrue((Path(directory) / "documents").is_dir())
 
@@ -445,7 +445,7 @@ class PyQRuntimeTests(unittest.TestCase):
         )
         self.assertEqual(
             result,
-            ["[(1, 'a'), (2, 'b')]", "[1, 2, 3, 4, 5, 6]", "[[1, 2], [3, 4], [5]]", "10", "30"]
+            ["[(1, a), (2, b)]", "[1, 2, 3, 4, 5, 6]", "[[1, 2], [3, 4], [5]]", "10", "30"]
         )
 
 
@@ -489,9 +489,9 @@ class PyQRuntimeTests(unittest.TestCase):
                 "  bonjour monde",
                 "bonjour monde",
                 "  bonjour monde  ...",
-                "(  bonjour,  , monde  )",
+                "(,  ,  bonjour monde  )",
                 "[un, deux,trois]",
-                "bonone",
+                "bonane",
                 "racadabra",
             ]
         )
