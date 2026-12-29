@@ -99,7 +99,7 @@ PyQ prend actuellement en charge :
 
 ### Windows
 
-Télécharge **PyQ-Setup** depuis la page [Releases](https://github.com/Nolabjfjdj/PyQ/releases), puis lance l'installateur. Il installe `pyq.exe` dans le profil Windows et ajoute automatiquement le dossier au `PATH` utilisateur.
+Quand un installateur est publié, télécharge **PyQ-Setup** depuis la page [Releases](https://github.com/Nolabjfjdj/PyQ/releases), puis lance-le. Il installe `pyq.exe` dans le profil Windows et ajoute automatiquement le dossier au `PATH` utilisateur.
 
 Ferme puis rouvre le terminal, puis vérifie l'installation :
 
