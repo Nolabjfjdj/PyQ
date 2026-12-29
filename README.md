@@ -139,6 +139,8 @@ La documentation complète de PyQ explique le langage progressivement, avec des 
 
 **[→ Lire la documentation complète](documentation.md)**
 
+Consulte aussi le [journal des modifications](CHANGELOG.md) pour découvrir les nouveautés de chaque version.**
+
 La documentation contient notamment :
 
 - Les bases du langage
