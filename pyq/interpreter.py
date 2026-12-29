@@ -2537,6 +2537,16 @@ class Interpreter:
                 result = current % value
             elif node.operator == "**":
                 result = current ** value
+            elif node.operator == "&":
+                result = current & value
+            elif node.operator == "|":
+                result = current | value
+            elif node.operator == "^":
+                result = current ^ value
+            elif node.operator == "<<":
+                result = current << value
+            elif node.operator == ">>":
+                result = current >> value
             else:
                 raise PyQRuntimeError(
                     f"Opérateur d'affectation inconnu : {node.operator}",
@@ -2549,7 +2559,7 @@ class Interpreter:
                 node
             )
 
-        except TypeError:
+        except (TypeError, ValueError, OverflowError):
             raise PyQRuntimeError(
                 "Opération impossible entre ces valeurs",
                 node
@@ -2665,7 +2675,22 @@ class Interpreter:
             if node.operator == "**":
                 return left ** right
 
-        except (TypeError, ZeroDivisionError) as error:
+            if node.operator == "&":
+                return left & right
+
+            if node.operator == "|":
+                return left | right
+
+            if node.operator == "^":
+                return left ^ right
+
+            if node.operator == "<<":
+                return left << right
+
+            if node.operator == ">>":
+                return left >> right
+
+        except (TypeError, ValueError, ZeroDivisionError, OverflowError) as error:
             if isinstance(error, ZeroDivisionError):
                 raise PyQRuntimeError(
                     "Division par zéro",
@@ -2775,12 +2800,17 @@ class Interpreter:
                     if node.operator == "-"
                     else +operand
                 )
-
             except TypeError:
                 raise PyQRuntimeError(
                     "Impossible de changer le signe de cette valeur",
                     node
                 )
+
+        if node.operator == "~":
+            try:
+                return ~operand
+            except TypeError as error:
+                raise PyQRuntimeError("L'opérateur '~' attend un entier", node) from error
 
         raise PyQRuntimeError(
             f"Opérateur unaire inconnu : {node.operator}",
