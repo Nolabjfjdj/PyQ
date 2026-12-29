@@ -97,45 +97,27 @@ PyQ prend actuellement en charge :
 
 ## 📦 Installation
 
-PyQ fonctionne actuellement avec Python.
+### Windows
 
-### 1. Installer Python
+Télécharge l'artefact **PyQ-Windows-Installer** depuis les [builds Windows](https://github.com/Nolabjfjdj/PyQ/actions/workflows/windows-build.yml), décompresse le ZIP et lance `PyQ-Setup-0.9.0-windows-x64.exe`. L'installateur place `pyq.exe` dans le profil Windows et ajoute le dossier au `PATH` utilisateur. Les versions publiées seront aussi disponibles dans [Releases](https://github.com/Nolabjfjdj/PyQ/releases).
 
-Installe Python depuis le site officiel :
+Ferme puis rouvre le terminal, puis vérifie l'installation :
 
-https://www.python.org/downloads/
+    pyq --version
 
-Pendant l'installation de Python sous Windows, il est recommandé d'activer l'option permettant d'ajouter Python au PATH.
+Exécute un programme PyQ depuis son dossier :
 
-### 2. Vérifier l'installation
+    pyq start.pyq
 
-Ouvre l'invite de commandes Windows et exécute :
+La commande fonctionne aussi avec un chemin relatif ou absolu :
 
-    python --version
+    pyq exemples/bonjour.pyq
 
-Si Python est correctement installé, une version de Python sera affichée.
+### Depuis les sources
 
-### 3. Télécharger PyQ
-
-Avec Git installé, clone le dépôt :
-
-    git clone https://github.com/Nolabjfjdj/PyQ.git
-
-Puis entre dans le dossier :
-
-    cd PyQ
-
-### 4. Exécuter un premier programme
-
-Lance l'exemple fourni avec PyQ :
+Python 3.10 ou plus récent est nécessaire pour lancer PyQ sans l'exécutable :
 
     python pyq.py exemples/bonjour.pyq
-
-Tu peux ensuite créer tes propres fichiers `.pyq`.
-
-Pour exécuter un programme :
-
-    python pyq.py chemin/vers/programme.pyq
 
 ## 🧪 Premier programme
 
@@ -143,7 +125,11 @@ Crée un fichier appelé `bonjour.pyq` :
 
     afficher("Bonjour le monde !")
 
-Puis exécute-le avec :
+Puis exécute-le avec la commande installée :
+
+    pyq bonjour.pyq
+
+Depuis les sources, tu peux aussi le lancer avec :
 
     python pyq.py bonjour.pyq
 
@@ -152,6 +138,8 @@ Puis exécute-le avec :
 La documentation complète de PyQ explique le langage progressivement, avec des exemples et des explications sur son fonctionnement.
 
 **[→ Lire la documentation complète](documentation.md)**
+
+Consulte aussi le [journal des modifications](CHANGELOG.md) pour découvrir les nouveautés de chaque version.**
 
 La documentation contient notamment :
 
@@ -289,3 +277,5 @@ PyQ est distribué sous licence MIT.
 ## 📚 Documentation complète
 
 **[→ Apprendre PyQ et consulter la référence du langage](documentation.md)**
+
+Les nouveautés de chaque version sont consignées dans le [journal des modifications](CHANGELOG.md).
