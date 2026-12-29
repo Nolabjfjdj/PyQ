@@ -45,6 +45,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip pyinstaller
           python -m PyInstaller --clean --noconfirm pyq.spec
+      - name: Smoke test executable
+        shell: pwsh
+        run: |
+          & .\\dist\\pyq.exe --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Content -Encoding utf8 "$env:RUNNER_TEMP\\pyq-smoke.pyq" 'afficher("PyQ OK")'
+          & .\\dist\\pyq.exe "$env:RUNNER_TEMP\\pyq-smoke.pyq"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Build installer
