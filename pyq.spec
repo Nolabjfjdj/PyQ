@@ -1,6 +1,6 @@
 # PyInstaller build configuration for the standalone PyQ executable.
 a = Analysis(
-    ["pyq.py"],
+    ["pyq_launcher.py"],
     pathex=[],
     binaries=[],
     datas=[],
