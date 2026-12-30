@@ -680,9 +680,11 @@ class Parser:
         if self.current().type == "DEDENT":
             self.advance()
 
+        else_body = self.parse_loop_else()
         return WhileStatement(
             condition,
-            body
+            body,
+            else_body
         )
 
     def parse_for(self):
@@ -717,11 +719,31 @@ class Parser:
         if self.current().type == "DEDENT":
             self.advance()
 
+        else_body = self.parse_loop_else()
         return ForStatement(
             variable,
             iterable,
-            body
+            body,
+            else_body
         )
+
+    def parse_loop_else(self):
+        if self.current().type != "IDENTIFIER" or self.current().value != "sinon":
+            return None
+        self.advance()
+        if self.current().type == "IDENTIFIER" and self.current().value == "si":
+            self.error("'sinon si' n'est pas valide après une boucle")
+        self.expect("COLON")
+        self.expect("NEWLINE")
+        self.expect("INDENT")
+        body = []
+        self.skip_newlines()
+        while self.current().type not in ("DEDENT", "EOF"):
+            body.append(self.parse_statement())
+            self.skip_newlines()
+        if self.current().type == "DEDENT":
+            self.advance()
+        return body
 
     def parse_assignment(self):
         name = self.expect("IDENTIFIER").value
