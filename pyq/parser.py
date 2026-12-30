@@ -690,7 +690,15 @@ class Parser:
     def parse_for(self):
         self.expect("IDENTIFIER")
 
-        variable = self.expect("IDENTIFIER").value
+        variable = self.parse_target_pattern()
+        if self.current().type == "COMMA":
+            targets = [variable]
+            while self.current().type == "COMMA":
+                self.advance()
+                if self.current().type == "IDENTIFIER" and self.current().value == "dans":
+                    break
+                targets.append(self.parse_target_pattern())
+            variable = targets
 
         if (
             self.current().type != "IDENTIFIER"
