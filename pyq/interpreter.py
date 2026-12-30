@@ -2860,6 +2860,7 @@ class Interpreter:
         return None
 
     def execute_WhileStatement(self, node):
+        broke = False
         while self.is_truthy(
             self.execute(node.condition)
         ):
@@ -2868,10 +2869,15 @@ class Interpreter:
                     self.execute(statement)
 
             except BreakSignal:
+                broke = True
                 break
 
             except ContinueSignal:
                 continue
+
+        if not broke and node.else_body is not None:
+            for statement in node.else_body:
+                self.execute(statement)
 
         return None
 
@@ -2887,6 +2893,7 @@ class Interpreter:
                 node
             )
 
+        broke = False
         for value in values:
             self.environment.set(
                 node.variable,
@@ -2898,10 +2905,15 @@ class Interpreter:
                     self.execute(statement)
 
             except BreakSignal:
+                broke = True
                 break
 
             except ContinueSignal:
                 continue
+
+        if not broke and node.else_body is not None:
+            for statement in node.else_body:
+                self.execute(statement)
 
         return None
 
