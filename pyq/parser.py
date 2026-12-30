@@ -1479,28 +1479,8 @@ class Parser:
             self.current().type == "IDENTIFIER"
             and self.current().value == "pour"
         ):
-            self.advance()
-            variable = self.expect("IDENTIFIER").value
-
-            if (
-                self.current().type != "IDENTIFIER"
-                or self.current().value != "dans"
-            ):
-                self.error(
-                    f"attendu 'dans', obtenu {self.current().value}"
-                )
-
-            self.advance()
-            iterable = self.parse_expression()
-            condition = None
-
-            if (
-                self.current().type == "IDENTIFIER"
-                and self.current().value == "si"
-            ):
-                self.advance()
-                condition = self.parse_expression()
-
+            clauses = self.parse_comprehension_clauses()
+            variable, iterable, condition = clauses[0]
             self.expect("RBRACKET")
 
             return ListComprehension(
@@ -1508,7 +1488,8 @@ class Parser:
                 variable,
                 iterable,
                 condition,
-                line=token.position
+                line=token.position,
+                clauses=clauses
             )
 
         elements.append(element)
@@ -1548,19 +1529,12 @@ class Parser:
             self.skip_newlines()
 
             if self.current().type == "IDENTIFIER" and self.current().value == "pour":
-                self.advance()
-                variable = self.expect("IDENTIFIER").value
-                if self.current().type != "IDENTIFIER" or self.current().value != "dans":
-                    self.error(f"attendu 'dans', obtenu {self.current().value}")
-                self.advance()
-                iterable = self.parse_expression()
-                condition = None
-                if self.current().type == "IDENTIFIER" and self.current().value == "si":
-                    self.advance()
-                    condition = self.parse_expression()
+                clauses = self.parse_comprehension_clauses()
+                variable, iterable, condition = clauses[0]
                 self.expect("RBRACE")
                 return DictComprehension(
-                    first, value, variable, iterable, condition, line=token.position
+                    first, value, variable, iterable, condition, line=token.position,
+                    clauses=clauses
                 )
 
             entries.append((first, value))
@@ -1580,19 +1554,12 @@ class Parser:
             return DictLiteral(entries, line=token.position)
 
         if self.current().type == "IDENTIFIER" and self.current().value == "pour":
-            self.advance()
-            variable = self.expect("IDENTIFIER").value
-            if self.current().type != "IDENTIFIER" or self.current().value != "dans":
-                self.error(f"attendu 'dans', obtenu {self.current().value}")
-            self.advance()
-            iterable = self.parse_expression()
-            condition = None
-            if self.current().type == "IDENTIFIER" and self.current().value == "si":
-                self.advance()
-                condition = self.parse_expression()
+            clauses = self.parse_comprehension_clauses()
+            variable, iterable, condition = clauses[0]
             self.expect("RBRACE")
             return SetComprehension(
-                first, variable, iterable, condition, line=token.position
+                first, variable, iterable, condition, line=token.position,
+                clauses=clauses
             )
 
         elements = [first]
@@ -1605,3 +1572,29 @@ class Parser:
             self.skip_newlines()
         self.expect("RBRACE")
         return SetLiteral(elements, line=token.position)
+
+    def parse_comprehension_clauses(self):
+        clauses = []
+        while self.current().type == "IDENTIFIER" and self.current().value == "pour":
+            self.advance()
+            target = self.parse_target_pattern()
+            if self.current().type == "COMMA":
+                targets = [target]
+                while self.current().type == "COMMA":
+                    self.advance()
+                    if self.current().type == "IDENTIFIER" and self.current().value == "dans":
+                        break
+                    targets.append(self.parse_target_pattern())
+                target = targets
+            if self.current().type != "IDENTIFIER" or self.current().value != "dans":
+                self.error(f"attendu 'dans', obtenu {self.current().value}")
+            self.advance()
+            iterable = self.parse_expression()
+            condition = None
+            if self.current().type == "IDENTIFIER" and self.current().value == "si":
+                self.advance()
+                condition = self.parse_expression()
+            clauses.append((target, iterable, condition))
+        if not clauses:
+            self.error("une compréhension doit contenir 'pour'")
+        return clauses
