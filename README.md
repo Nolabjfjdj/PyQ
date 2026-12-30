@@ -51,6 +51,7 @@ PyQ prend actuellement en charge :
 - Opérateurs d'appartenance `dans` et `pas dans`
 - Opérateurs d'identité `est` et `n'est pas`
 - Conditions `si`, `sinon` et `sinon si`
+- Priorité logique de `non`, `et` et `ou` alignée sur Python, avec court-circuit
 - Blocs avec indentation
 - Boucles `tantque`
 - Boucles `pour`
