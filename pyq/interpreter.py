@@ -22,6 +22,8 @@ from pyq.ast import (
     Identifier,
     ListLiteral,
     TupleLiteral,
+    DisplayExpansion,
+    MappingExpansion,
     ListComprehension,
     DictLiteral,
     DictComprehension,
@@ -316,16 +318,29 @@ class Interpreter:
             )
 
     def execute_ListLiteral(self, node):
-        return [
-            self.execute(element)
-            for element in node.elements
-        ]
+        result = []
+        for element in node.elements:
+            if isinstance(element, DisplayExpansion):
+                result.extend(self.evaluate_display_expansion(element, node, "liste"))
+            else:
+                result.append(self.execute(element))
+        return result
 
     def execute_TupleLiteral(self, node):
-        return tuple(
-            self.execute(element)
-            for element in node.elements
-        )
+        result = []
+        for element in node.elements:
+            if isinstance(element, DisplayExpansion):
+                result.extend(self.evaluate_display_expansion(element, node, "tuple"))
+            else:
+                result.append(self.execute(element))
+        return tuple(result)
+
+    def evaluate_display_expansion(self, node, parent, kind):
+        value = self.execute(node.value)
+        try:
+            return list(value)
+        except TypeError as error:
+            raise PyQRuntimeError(f"L'expansion étoilée d'un {kind} attend une valeur parcourable", parent) from error
 
     def execute_comprehension(self, node, emit, kind):
         clauses = node.clauses or [(node.variable, node.iterable, node.condition)]
@@ -373,7 +388,14 @@ class Interpreter:
     def execute_DictLiteral(self, node):
         result = {}
 
-        for key_node, value_node in node.entries:
+        for entry in node.entries:
+            if isinstance(entry, MappingExpansion):
+                mapping = self.execute(entry.value)
+                if not isinstance(mapping, dict):
+                    raise PyQRuntimeError("L'expansion '**' d'un dictionnaire attend un dictionnaire", entry)
+                result.update(mapping)
+                continue
+            key_node, value_node = entry
             key = self.execute(key_node)
             value = self.execute(value_node)
             result[key] = value
@@ -383,14 +405,15 @@ class Interpreter:
     def execute_SetLiteral(self, node):
         result = set()
         for element_node in node.elements:
-            value = self.execute(element_node)
-            try:
-                result.add(value)
-            except TypeError as error:
-                raise PyQRuntimeError(
-                    "Un élément d'ensemble doit être immuable",
-                    node
-                ) from error
+            values = self.evaluate_display_expansion(element_node, node, "ensemble") if isinstance(element_node, DisplayExpansion) else [self.execute(element_node)]
+            for value in values:
+                try:
+                    result.add(value)
+                except TypeError as error:
+                    raise PyQRuntimeError(
+                        "Un élément d'ensemble doit être immuable",
+                        node
+                    ) from error
         return result
 
     def execute_DictComprehension(self, node):
