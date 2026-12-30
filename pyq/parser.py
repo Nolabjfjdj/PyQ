@@ -908,7 +908,7 @@ class Parser:
         return expression
 
     def parse_and(self):
-        expression = self.parse_comparison()
+        expression = self.parse_not()
 
         while (
             self.current().type == "IDENTIFIER"
@@ -916,7 +916,7 @@ class Parser:
         ):
             token = self.advance()
 
-            right = self.parse_comparison()
+            right = self.parse_not()
 
             expression = LogicalOperation(
                 expression,
@@ -926,6 +926,12 @@ class Parser:
             )
 
         return expression
+
+    def parse_not(self):
+        if self.current().type == "IDENTIFIER" and self.current().value == "non":
+            token = self.advance()
+            return UnaryOperation("non", self.parse_not(), line=token.position)
+        return self.parse_comparison()
 
     def parse_comparison(self):
         operands = [self.parse_bitwise_or()]
@@ -1018,20 +1024,6 @@ class Parser:
         if self.current().type == "TILDE":
             token = self.advance()
             return UnaryOperation("~", self.parse_unary(), line=token.position)
-        if (
-            self.current().type == "IDENTIFIER"
-            and self.current().value == "non"
-        ):
-            token = self.advance()
-
-            operand = self.parse_unary()
-
-            return UnaryOperation(
-                "non",
-                operand,
-                line=token.position
-            )
-
         if self.current().type == "MINUS":
             token = self.advance()
 
