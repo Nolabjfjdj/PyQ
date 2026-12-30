@@ -64,6 +64,18 @@ class TupleLiteral(Node):
 
 
 @dataclass
+class DisplayExpansion(Node):
+    value: Node
+    line: int | None = None
+
+
+@dataclass
+class MappingExpansion(Node):
+    value: Node
+    line: int | None = None
+
+
+@dataclass
 class ListComprehension(Node):
     element: Node
     variable: str
