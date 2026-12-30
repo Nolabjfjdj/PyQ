@@ -263,6 +263,7 @@ class IfStatement(Node):
 class WhileStatement(Node):
     condition: Node
     body: list
+    else_body: list | None = None
     line: int | None = None
 
 
@@ -271,6 +272,7 @@ class ForStatement(Node):
     variable: str
     iterable: Node
     body: list
+    else_body: list | None = None
     line: int | None = None
 
 
