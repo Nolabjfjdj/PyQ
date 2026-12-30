@@ -66,6 +66,30 @@ class ExtendedLexingTests(unittest.TestCase):
     def test_french_identity_operator_is_not_read_as_an_open_string(self):
         self.assertEqual(self.run_program("afficher(1 n'est pas 2)\n"), ["vrai"])
 
+    def test_for_else_runs_after_normal_exhaustion(self):
+        source = "pour valeur dans [1, 2]:\n    afficher(valeur)\nsinon:\n    afficher('fini')\n"
+        self.assertEqual(self.run_program(source), ["1", "2", "fini"])
+
+    def test_for_else_is_skipped_after_break(self):
+        source = (
+            "pour valeur dans [1, 2]:\n"
+            "    interrompre\n"
+            "sinon:\n"
+            "    afficher('fini')\n"
+            "afficher('sortie')\n"
+        )
+        self.assertEqual(self.run_program(source), ["sortie"])
+
+    def test_while_else_runs_when_condition_becomes_false(self):
+        source = (
+            "compteur = 0\n"
+            "tantque compteur < 2:\n"
+            "    compteur += 1\n"
+            "sinon:\n"
+            "    afficher('fini')\n"
+        )
+        self.assertEqual(self.run_program(source), ["fini"])
+
     def test_bitwise_operators_and_precedence(self):
         self.assertEqual(
             self.run_program(
