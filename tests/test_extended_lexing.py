@@ -152,6 +152,22 @@ class ExtendedLexingTests(unittest.TestCase):
             ["{1, 2, 3}", "{2, 4}", "{}", "dictionnaire"],
         )
 
+    def test_nested_list_set_and_dict_comprehensions(self):
+        source = (
+            "paires = [(x, y) pour x dans [1, 2] pour y dans [3, 4] si y > x]\n"
+            "sommes = {x + y pour x dans [1, 2] pour y dans [3, 4]}\n"
+            "table = {x: y pour x dans [1, 2] pour y dans [x, x + 1]}\n"
+            "afficher(paires)\nafficher(sommes)\nafficher(table)\n"
+        )
+        self.assertEqual(
+            self.run_program(source),
+            ["[(1, 3), (1, 4), (2, 3), (2, 4)]", "{4, 5, 6}", "{1: 2, 2: 3}"],
+        )
+
+    def test_comprehension_unpacks_loop_targets(self):
+        source = "sommes = [a + b pour a, b dans [(1, 2), (3, 4)]]\nafficher(sommes)\n"
+        self.assertEqual(self.run_program(source), ["[3, 7]"])
+
     def test_tuple_assignment_unpacking_and_starred_targets(self):
         source = (
             "a, b = 1, 2\n"
