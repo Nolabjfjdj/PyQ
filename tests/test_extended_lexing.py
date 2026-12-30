@@ -90,6 +90,25 @@ class ExtendedLexingTests(unittest.TestCase):
         )
         self.assertEqual(self.run_program(source), ["fini"])
 
+    def test_for_loop_unpacks_bare_and_nested_targets(self):
+        source = (
+            "resultat = 0\n"
+            "pour gauche, droite dans [(1, 2), (3, 4)]:\n"
+            "    resultat += gauche + droite\n"
+            "afficher(resultat)\n"
+            "pour (a, (b, c)) dans [(5, (6, 7))]:\n"
+            "    afficher(a + b + c)\n"
+        )
+        self.assertEqual(self.run_program(source), ["10", "18"])
+
+    def test_for_loop_starred_target(self):
+        source = (
+            "pour premier, *reste dans [[1, 2, 3], [4, 5]]:\n"
+            "    afficher(premier)\n"
+            "    afficher(reste)\n"
+        )
+        self.assertEqual(self.run_program(source), ["1", "[2, 3]", "4", "[5]"])
+
     def test_bitwise_operators_and_precedence(self):
         self.assertEqual(
             self.run_program(
