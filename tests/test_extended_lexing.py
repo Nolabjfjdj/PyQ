@@ -138,6 +138,16 @@ class ExtendedLexingTests(unittest.TestCase):
             ["valeur", "suite"],
         )
 
+    def test_logical_not_has_python_comparison_precedence(self):
+        self.assertEqual(
+            self.run_program(
+                "afficher(non 1 == 1)\n"
+                "afficher(non 1 < 2 ou vrai)\n"
+                "afficher(non faux et 3)\n"
+            ),
+            ["faux", "vrai", "3"],
+        )
+
     def test_set_literals_and_comprehensions(self):
         source = (
             "nombres = {3, 1, 3, 2}\n"
