@@ -60,6 +60,7 @@ PyQ prend actuellement en charge :
 - `continuer`
 - Listes
 - Listes imbriquées
+- Compréhensions de listes, ensembles et dictionnaires avec plusieurs clauses `pour` et filtres `si`
 - Constructeurs `liste()`, `tuple()` et `dictionnaire()`
 - Fonctions de collections `enumerer()` avec index de départ, `trier()` et `inverser()`
 - Tests logiques de collections avec `tous()` et `au_moins_un()`
