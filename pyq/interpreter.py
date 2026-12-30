@@ -327,36 +327,47 @@ class Interpreter:
             for element in node.elements
         )
 
-    def execute_ListComprehension(self, node):
-        iterable = self.execute(node.iterable)
-
-        try:
-            values = iter(iterable)
-        except TypeError:
-            raise PyQRuntimeError(
-                "La valeur utilisée dans une compréhension de liste n'est pas parcourable",
-                node
-            )
-
-        result = []
+    def execute_comprehension(self, node, emit, kind):
+        clauses = node.clauses or [(node.variable, node.iterable, node.condition)]
         previous_environment = self.environment
         comprehension_environment = Environment(previous_environment)
         self.environment = comprehension_environment
 
-        try:
+        def bind_target(target, value):
+            if isinstance(target, str):
+                comprehension_environment.define(target, value)
+            elif isinstance(target, list):
+                self.assign_unpack_targets(target, value, node)
+            else:
+                raise PyQRuntimeError("Cible de compréhension invalide", node)
+
+        def visit(index):
+            target, iterable_node, condition = clauses[index]
+            iterable = self.execute(iterable_node)
+            try:
+                values = iter(iterable)
+            except TypeError as error:
+                raise PyQRuntimeError(
+                    f"La valeur utilisée dans une compréhension de {kind} n'est pas parcourable",
+                    node,
+                ) from error
             for value in values:
-                comprehension_environment.define(node.variable, value)
-
-                if (
-                    node.condition is not None
-                    and not self.is_truthy(self.execute(node.condition))
-                ):
+                bind_target(target, value)
+                if condition is not None and not self.is_truthy(self.execute(condition)):
                     continue
+                if index + 1 < len(clauses):
+                    visit(index + 1)
+                else:
+                    emit()
 
-                result.append(self.execute(node.element))
+        try:
+            visit(0)
         finally:
             self.environment = previous_environment
 
+    def execute_ListComprehension(self, node):
+        result = []
+        self.execute_comprehension(node, lambda: result.append(self.execute(node.element)), "liste")
         return result
 
     def execute_DictLiteral(self, node):
@@ -383,78 +394,26 @@ class Interpreter:
         return result
 
     def execute_DictComprehension(self, node):
-        iterable = self.execute(node.iterable)
-
-        try:
-            values = iter(iterable)
-        except TypeError:
-            raise PyQRuntimeError(
-                "La valeur utilisée dans une compréhension de dictionnaire n'est pas parcourable",
-                node
-            )
-
         result = {}
-        previous_environment = self.environment
-        comprehension_environment = Environment(previous_environment)
-        self.environment = comprehension_environment
-
-        try:
-            for item in values:
-                comprehension_environment.define(node.variable, item)
-
-                if (
-                    node.condition is not None
-                    and not self.is_truthy(self.execute(node.condition))
-                ):
-                    continue
-
-                key = self.execute(node.key)
-                value = self.execute(node.value)
-
-                try:
-                    result[key] = value
-                except TypeError:
-                    raise PyQRuntimeError(
-                        "La clé créée dans la compréhension de dictionnaire n'est pas valide",
-                        node
-                    )
-        finally:
-            self.environment = previous_environment
-
+        def insert():
+            key = self.execute(node.key)
+            value = self.execute(node.value)
+            try:
+                result[key] = value
+            except TypeError as error:
+                raise PyQRuntimeError("La clé créée dans la compréhension de dictionnaire n'est pas valide", node) from error
+        self.execute_comprehension(node, insert, "dictionnaire")
         return result
 
     def execute_SetComprehension(self, node):
-        iterable = self.execute(node.iterable)
-        try:
-            values = iter(iterable)
-        except TypeError as error:
-            raise PyQRuntimeError(
-                "La valeur utilisée dans une compréhension d'ensemble n'est pas parcourable",
-                node
-            ) from error
-
         result = set()
-        previous_environment = self.environment
-        comprehension_environment = Environment(previous_environment)
-        self.environment = comprehension_environment
-        try:
-            for value in values:
-                comprehension_environment.define(node.variable, value)
-                if (
-                    node.condition is not None
-                    and not self.is_truthy(self.execute(node.condition))
-                ):
-                    continue
-                element = self.execute(node.element)
-                try:
-                    result.add(element)
-                except TypeError as error:
-                    raise PyQRuntimeError(
-                        "Un élément de compréhension d'ensemble doit être immuable",
-                        node
-                    ) from error
-        finally:
-            self.environment = previous_environment
+        def insert():
+            element = self.execute(node.element)
+            try:
+                result.add(element)
+            except TypeError as error:
+                raise PyQRuntimeError("Un élément de compréhension d'ensemble doit être immuable", node) from error
+        self.execute_comprehension(node, insert, "ensemble")
         return result
 
     def execute_IndexAccess(self, node):
