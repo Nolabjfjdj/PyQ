@@ -54,6 +54,7 @@ PyQ prend actuellement en charge :
 - Blocs avec indentation
 - Boucles `tantque`
 - Boucles `pour`
+- Blocs `sinon` après les boucles `pour` et `tantque`, exécutés uniquement quand la boucle se termine sans `interrompre`
 - `interrompre`
 - `continuer`
 - Listes
