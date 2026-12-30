@@ -2,7 +2,7 @@ import contextlib
 import io
 import unittest
 
-from pyq.interpreter import Interpreter
+from pyq.interpreter import Interpreter, PyQRuntimeError
 from pyq.lexer import Lexer
 from pyq.parser import Parser
 
@@ -167,6 +167,27 @@ class ExtendedLexingTests(unittest.TestCase):
     def test_comprehension_unpacks_loop_targets(self):
         source = "sommes = [a + b pour a, b dans [(1, 2), (3, 4)]]\nafficher(sommes)\n"
         self.assertEqual(self.run_program(source), ["[3, 7]"])
+
+    def test_starred_collection_and_mapping_displays(self):
+        source = (
+            "base = [2, 3]\n"
+            "liste = [1, *base, 4]\n"
+            "tuple = (0, *base, 5)\n"
+            "ensemble = {*base, 4}\n"
+            "options = {\"x\": 1}\n"
+            "dictionnaire = {**options, \"y\": 2, **{\"x\": 3}}\n"
+            "afficher(liste)\nafficher(tuple)\nafficher(ensemble)\nafficher(dictionnaire)\n"
+        )
+        self.assertEqual(
+            self.run_program(source),
+            ["[1, 2, 3, 4]", "(0, 2, 3, 5)", "{2, 3, 4}", "{x: 3, y: 2}"],
+        )
+
+    def test_display_expansions_report_wrong_types(self):
+        with self.assertRaisesRegex(PyQRuntimeError, "parcourable"):
+            self.run_program("valeurs = [*1]\n")
+        with self.assertRaisesRegex(PyQRuntimeError, "attend un dictionnaire"):
+            self.run_program("valeurs = {**[1]}\n")
 
     def test_tuple_assignment_unpacking_and_starred_targets(self):
         source = (
