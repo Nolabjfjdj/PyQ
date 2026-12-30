@@ -1,4 +1,4 @@
-from .ast import (
+﻿from .ast import (
     Program,
     LambdaExpression,
     ClassDefinition,
@@ -13,6 +13,8 @@ from .ast import (
     Identifier,
     ListLiteral,
     TupleLiteral,
+    DisplayExpansion,
+    MappingExpansion,
     ListComprehension,
     DictLiteral,
     DictComprehension,
@@ -1105,6 +1107,10 @@ class Parser:
     def parse_primary(self):
         token = self.current()
 
+        if token.type == "STAR":
+            self.advance()
+            return DisplayExpansion(self.parse_expression(), line=token.position)
+
         if token.type == "STRING":
             self.advance()
 
@@ -1518,61 +1524,61 @@ class Parser:
             self.advance()
             return DictLiteral([], line=token.position)
 
-        first = self.parse_expression()
-        self.skip_newlines()
-
-        if self.current().type == "COLON":
-            entries = []
+        is_dict = self.current().type == "DOUBLE_STAR"
+        entries = []
+        elements = []
+        if is_dict:
             self.advance()
+            entries.append(MappingExpansion(self.parse_expression(), line=token.position))
+        else:
+            first = self.parse_expression()
             self.skip_newlines()
-            value = self.parse_expression()
-            self.skip_newlines()
-
-            if self.current().type == "IDENTIFIER" and self.current().value == "pour":
+            if self.current().type == "COLON":
+                is_dict = True
+                self.advance()
+                self.skip_newlines()
+                value = self.parse_expression()
+                self.skip_newlines()
+                if self.current().type == "IDENTIFIER" and self.current().value == "pour":
+                    clauses = self.parse_comprehension_clauses()
+                    variable, iterable, condition = clauses[0]
+                    self.expect("RBRACE")
+                    return DictComprehension(first, value, variable, iterable, condition,
+                                             line=token.position, clauses=clauses)
+                entries.append((first, value))
+            elif self.current().type == "IDENTIFIER" and self.current().value == "pour":
                 clauses = self.parse_comprehension_clauses()
                 variable, iterable, condition = clauses[0]
                 self.expect("RBRACE")
-                return DictComprehension(
-                    first, value, variable, iterable, condition, line=token.position,
-                    clauses=clauses
-                )
+                return SetComprehension(first, variable, iterable, condition,
+                                        line=token.position, clauses=clauses)
+            else:
+                elements.append(first)
 
-            entries.append((first, value))
-            while self.current().type == "COMMA":
-                self.advance()
-                self.skip_newlines()
-                if self.current().type == "RBRACE":
-                    break
-                key = self.parse_expression()
-                self.skip_newlines()
-                self.expect("COLON")
-                self.skip_newlines()
-                value = self.parse_expression()
-                entries.append((key, value))
-                self.skip_newlines()
-            self.expect("RBRACE")
-            return DictLiteral(entries, line=token.position)
-
-        if self.current().type == "IDENTIFIER" and self.current().value == "pour":
-            clauses = self.parse_comprehension_clauses()
-            variable, iterable, condition = clauses[0]
-            self.expect("RBRACE")
-            return SetComprehension(
-                first, variable, iterable, condition, line=token.position,
-                clauses=clauses
-            )
-
-        elements = [first]
         while self.current().type == "COMMA":
             self.advance()
             self.skip_newlines()
             if self.current().type == "RBRACE":
                 break
-            elements.append(self.parse_expression())
+            if self.current().type == "DOUBLE_STAR":
+                if not is_dict:
+                    self.error("'**' ne peut apparaître que dans un dictionnaire")
+                token_expansion = self.advance()
+                entries.append(MappingExpansion(self.parse_expression(), line=token_expansion.position))
+            elif is_dict:
+                key = self.parse_expression()
+                self.skip_newlines()
+                self.expect("COLON")
+                self.skip_newlines()
+                entries.append((key, self.parse_expression()))
+            else:
+                elements.append(self.parse_expression())
             self.skip_newlines()
-        self.expect("RBRACE")
-        return SetLiteral(elements, line=token.position)
 
+        self.expect("RBRACE")
+        if is_dict:
+            return DictLiteral(entries, line=token.position)
+        return SetLiteral(elements, line=token.position)
     def parse_comprehension_clauses(self):
         clauses = []
         while self.current().type == "IDENTIFIER" and self.current().value == "pour":
