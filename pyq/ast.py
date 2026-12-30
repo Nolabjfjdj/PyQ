@@ -70,6 +70,7 @@ class ListComprehension(Node):
     iterable: Node
     condition: Node | None = None
     line: int | None = None
+    clauses: list | None = None
 
 
 @dataclass
@@ -85,6 +86,7 @@ class DictComprehension(Node):
     iterable: Node
     condition: Node | None = None
     line: int | None = None
+    clauses: list | None = None
 
 
 @dataclass
@@ -100,6 +102,7 @@ class SetComprehension(Node):
     iterable: Node
     condition: Node | None = None
     line: int | None = None
+    clauses: list | None = None
 
 
 @dataclass
