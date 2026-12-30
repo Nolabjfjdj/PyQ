@@ -2895,10 +2895,12 @@ class Interpreter:
 
         broke = False
         for value in values:
-            self.environment.set(
-                node.variable,
-                value
-            )
+            if isinstance(node.variable, str):
+                self.environment.set(node.variable, value)
+            elif isinstance(node.variable, list):
+                self.assign_unpack_targets(node.variable, value, node)
+            else:
+                raise PyQRuntimeError("Cible de boucle invalide", node)
 
             try:
                 for statement in node.body:
