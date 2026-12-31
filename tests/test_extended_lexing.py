@@ -50,6 +50,10 @@ class ExtendedLexingTests(unittest.TestCase):
             ["264", "1125.0", "4.5j"],
         )
 
+    def test_decimal_integer_literal_rejects_leading_zero(self):
+        with self.assertRaisesRegex(SyntaxError, "Littéral numérique invalide"):
+            Parser(Lexer("valeur = 0123\n").tokenize()).parse()
+
     def test_bytes_literals_and_indexing(self):
         self.assertEqual(self.run_program('valeur = b"PyQ"\nafficher(valeur)\nafficher(valeur[1])\n'), ["b'PyQ'", "121"])
 
@@ -147,6 +151,19 @@ class ExtendedLexingTests(unittest.TestCase):
             ),
             ["faux", "vrai", "3"],
         )
+
+    def test_chained_assignment_evaluates_rhs_once(self):
+        source = (
+            "compteur = 0\n"
+            "fonction valeur():\n"
+            "    compteur += 1\n"
+            "    retourner [7]\n"
+            "a = b = c = valeur()\n"
+            "afficher(compteur)\n"
+            "afficher(a est b)\n"
+            "afficher(b est c)\n"
+        )
+        self.assertEqual(self.run_program(source), ["1", "vrai", "vrai"])
 
     def test_set_literals_and_comprehensions(self):
         source = (
