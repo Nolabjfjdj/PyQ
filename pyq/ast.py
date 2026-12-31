@@ -276,6 +276,14 @@ class LogicalOperation(Node):
 
 
 @dataclass
+class ConditionalExpression(Node):
+    value_if_true: Node
+    condition: Node
+    value_if_false: Node
+    line: int | None = None
+
+
+@dataclass
 class UnaryOperation(Node):
     operator: str
     operand: Node
