@@ -153,6 +153,26 @@ class ExtendedLexingTests(unittest.TestCase):
             ["faux", "vrai", "3"],
         )
 
+    def test_conditional_expression_and_nested_association(self):
+        source = (
+            "afficher('oui' si 3 > 2 sinon 'non')\n"
+            "afficher('a' si faux sinon 'b' si vrai sinon 'c')\n"
+            "valeurs = [x si x > 1 sinon 0 pour x dans [1, 2, 3]]\n"
+            "afficher(valeurs)\n"
+        )
+        self.assertEqual(self.run_program(source), ["oui", "b", "[0, 2, 3]"])
+
+    def test_conditional_expression_evaluates_only_the_selected_branch(self):
+        source = (
+            "compteur = 0\n"
+            "fonction marquer(valeur):\n"
+            "    compteur += 1\n"
+            "    retourner valeur\n"
+            "resultat = marquer(1) si vrai sinon marquer(2)\n"
+            "afficher(resultat)\nafficher(compteur)\n"
+        )
+        self.assertEqual(self.run_program(source), ["1", "1"])
+
     def test_chained_assignment_evaluates_rhs_once(self):
         source = (
             "compteur = 0\n"
