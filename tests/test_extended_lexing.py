@@ -192,6 +192,13 @@ class ExtendedLexingTests(unittest.TestCase):
             ["[(1, 3), (1, 4), (2, 3), (2, 4)]", "{4, 5, 6}", "{1: 2, 2: 3}"],
         )
 
+    def test_comprehensions_accept_multiple_filters_per_clause(self):
+        source = (
+            "valeurs = [x pour x dans [1, 2, 3, 4, 5, 6] si x > 2 si x % 2 == 0]\n"
+            "afficher(valeurs)\n"
+        )
+        self.assertEqual(self.run_program(source), ["[4, 6]"])
+
     def test_comprehension_unpacks_loop_targets(self):
         source = "sommes = [a + b pour a, b dans [(1, 2), (3, 4)]]\nafficher(sommes)\n"
         self.assertEqual(self.run_program(source), ["[3, 7]"])
