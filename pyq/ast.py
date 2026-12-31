@@ -211,6 +211,15 @@ class IndexAssignment(Node):
 
 
 @dataclass
+class IndexCompoundAssignment(Node):
+    target: Node
+    index: Node
+    operator: str
+    value: Node
+    line: int | None = None
+
+
+@dataclass
 class FunctionDefinition(Node):
     name: str
     parameters: list
