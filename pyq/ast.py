@@ -176,6 +176,13 @@ class VariableAssignment(Node):
 
 
 @dataclass
+class ChainedAssignment(Node):
+    names: list
+    value: Node
+    line: int | None = None
+
+
+@dataclass
 class StarredTarget(Node):
     target: object
 
