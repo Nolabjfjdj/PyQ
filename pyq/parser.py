@@ -1599,11 +1599,11 @@ class Parser:
                 self.error(f"attendu 'dans', obtenu {self.current().value}")
             self.advance()
             iterable = self.parse_expression()
-            condition = None
-            if self.current().type == "IDENTIFIER" and self.current().value == "si":
+            conditions = []
+            while self.current().type == "IDENTIFIER" and self.current().value == "si":
                 self.advance()
-                condition = self.parse_expression()
-            clauses.append((target, iterable, condition))
+                conditions.append(self.parse_expression())
+            clauses.append((target, iterable, conditions))
         if not clauses:
             self.error("une compréhension doit contenir 'pour'")
         return clauses
