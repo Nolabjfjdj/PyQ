@@ -41,6 +41,7 @@ from .ast import (
     Comparison,
     ComparisonChain,
     LogicalOperation,
+    ConditionalExpression,
     UnaryOperation,
     IfStatement,
     WhileStatement,
@@ -897,6 +898,18 @@ class Parser:
         return arguments
 
     def parse_expression(self):
+        value = self.parse_or()
+        if self.current().type == "IDENTIFIER" and self.current().value == "si":
+            token = self.advance()
+            condition = self.parse_or()
+            if self.current().type != "IDENTIFIER" or self.current().value != "sinon":
+                self.error("une conditionnelle expression doit contenir 'sinon'")
+            self.advance()
+            otherwise = self.parse_expression()
+            return ConditionalExpression(value, condition, otherwise, line=token.position)
+        return value
+
+    def parse_expression_without_conditional(self):
         return self.parse_or()
 
     def parse_or(self):
@@ -1606,11 +1619,11 @@ class Parser:
             if self.current().type != "IDENTIFIER" or self.current().value != "dans":
                 self.error(f"attendu 'dans', obtenu {self.current().value}")
             self.advance()
-            iterable = self.parse_expression()
+            iterable = self.parse_expression_without_conditional()
             conditions = []
             while self.current().type == "IDENTIFIER" and self.current().value == "si":
                 self.advance()
-                conditions.append(self.parse_expression())
+                conditions.append(self.parse_or())
             clauses.append((target, iterable, conditions))
         if not clauses:
             self.error("une compréhension doit contenir 'pour'")
