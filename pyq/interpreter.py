@@ -51,6 +51,7 @@ from pyq.ast import (
     Comparison,
     ComparisonChain,
     LogicalOperation,
+    ConditionalExpression,
     UnaryOperation,
     IfStatement,
     WhileStatement,
@@ -2800,6 +2801,11 @@ class Interpreter:
             f"Opérateur logique inconnu : {node.operator}",
             node
         )
+
+    def execute_ConditionalExpression(self, node):
+        if self.is_truthy(self.execute(node.condition)):
+            return self.execute(node.value_if_true)
+        return self.execute(node.value_if_false)
 
     def execute_UnaryOperation(self, node):
         operand = self.execute(node.operand)
