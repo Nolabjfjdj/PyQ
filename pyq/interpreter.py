@@ -43,6 +43,7 @@ from pyq.ast import (
     UnpackAssignment,
     CompoundAssignment,
     IndexAssignment,
+    IndexCompoundAssignment,
     FunctionDefinition,
     ReturnStatement,
     RaiseStatement,
@@ -2536,6 +2537,11 @@ class Interpreter:
     def execute_CompoundAssignment(self, node):
         current = self.environment.get(node.name)
         value = self.execute(node.value)
+        result = self.apply_augmented_operator(current, value, node.operator, node)
+        self.environment.set(node.name, result)
+        return result
+
+    def apply_augmented_operator(self, current, value, operator, node):
         in_place_operators = {
             "+": py_operator.iadd,
             "-": py_operator.isub,
@@ -2551,16 +2557,30 @@ class Interpreter:
             ">>": py_operator.irshift,
             "@": py_operator.imatmul,
         }
-        operation = in_place_operators.get(node.operator)
+        operation = in_place_operators.get(operator)
         if operation is None:
-            raise PyQRuntimeError(f"Opérateur d'affectation inconnu : {node.operator}", node)
+            raise PyQRuntimeError(f"Opérateur d'affectation inconnu : {operator}", node)
         try:
             result = operation(current, value)
         except ZeroDivisionError as error:
             raise PyQRuntimeError("Division par zéro", node) from error
         except (TypeError, ValueError, OverflowError) as error:
             raise PyQRuntimeError("Opération impossible entre ces valeurs", node) from error
-        self.environment.set(node.name, result)
+        return result
+
+    def execute_IndexCompoundAssignment(self, node):
+        target = self.execute(node.target)
+        index = self.execute(node.index)
+        try:
+            current = target[index]
+        except (IndexError, KeyError, TypeError) as error:
+            raise PyQRuntimeError(f"Index ou clé invalide : {index}", node) from error
+        value = self.execute(node.value)
+        result = self.apply_augmented_operator(current, value, node.operator, node)
+        try:
+            target[index] = result
+        except (IndexError, KeyError, TypeError) as error:
+            raise PyQRuntimeError(f"Impossible de modifier l'index ou la clé : {index}", node) from error
         return result
 
     def execute_IndexAssignment(self, node):
