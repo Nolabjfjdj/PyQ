@@ -1,4 +1,4 @@
-﻿from .ast import (
+from .ast import (
     Program,
     LambdaExpression,
     ClassDefinition,
@@ -33,6 +33,7 @@
     UnpackAssignment,
     CompoundAssignment,
     IndexAssignment,
+    IndexCompoundAssignment,
     FunctionDefinition,
     ReturnStatement,
     RaiseStatement,
@@ -834,24 +835,31 @@ class Parser:
         return CompoundAssignment(name, operators[token.type], value)
 
     def parse_index_assignment(self):
-        name = self.expect("IDENTIFIER").value
+        target = Identifier(self.expect("IDENTIFIER").value)
+        while self.current().type == "LBRACKET":
+            self.advance()
+            index = self.parse_expression()
+            self.expect("RBRACKET")
+            target = IndexAccess(target, index)
 
-        target = Identifier(name)
-
-        self.expect("LBRACKET")
-
-        index = self.parse_expression()
-
-        self.expect("RBRACKET")
+        token = self.current()
+        operators = {
+            "PLUS_EQUALS": "+", "MINUS_EQUALS": "-",
+            "STAR_EQUALS": "*", "SLASH_EQUALS": "/",
+            "MODULO_EQUALS": "%", "DOUBLE_SLASH_EQUALS": "//",
+            "DOUBLE_STAR_EQUALS": "**", "LEFT_SHIFT_EQUALS": "<<",
+            "RIGHT_SHIFT_EQUALS": ">>", "AMPERSAND_EQUALS": "&",
+            "PIPE_EQUALS": "|", "CARET_EQUALS": "^", "AT_EQUALS": "@",
+        }
+        if token.type in operators:
+            self.advance()
+            if not isinstance(target, IndexAccess):
+                self.error("une affectation augmentée par index attend un index", token)
+            return IndexCompoundAssignment(target.target, target.index, operators[token.type], self.parse_expression())
         self.expect("EQUALS")
-
-        value = self.parse_expression()
-
-        return IndexAssignment(
-            target,
-            index,
-            value
-        )
+        if not isinstance(target, IndexAccess):
+            self.error("une affectation par index attend un index")
+        return IndexAssignment(target.target, target.index, self.parse_expression())
 
     def parse_function_call(self):
         name = self.expect("IDENTIFIER").value
