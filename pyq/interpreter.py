@@ -1,4 +1,5 @@
-﻿import json
+import json
+import operator as py_operator
 from datetime import date, datetime, timedelta
 import math
 import random
@@ -37,6 +38,7 @@ from pyq.ast import (
     ArgumentExpansion,
     ImportStatement,
     VariableAssignment,
+    ChainedAssignment,
     StarredTarget,
     UnpackAssignment,
     CompoundAssignment,
@@ -2468,6 +2470,12 @@ class Interpreter:
 
         return value
 
+    def execute_ChainedAssignment(self, node):
+        value = self.execute(node.value)
+        for name in node.names:
+            self.environment.set(name, value)
+        return value
+
     def execute_UnpackAssignment(self, node):
         value = self.execute(node.value)
         self.assign_unpack_targets(node.targets, value, node)
@@ -2527,55 +2535,31 @@ class Interpreter:
     def execute_CompoundAssignment(self, node):
         current = self.environment.get(node.name)
         value = self.execute(node.value)
-
+        in_place_operators = {
+            "+": py_operator.iadd,
+            "-": py_operator.isub,
+            "*": py_operator.imul,
+            "/": py_operator.itruediv,
+            "//": py_operator.ifloordiv,
+            "%": py_operator.imod,
+            "**": py_operator.ipow,
+            "&": py_operator.iand,
+            "|": py_operator.ior,
+            "^": py_operator.ixor,
+            "<<": py_operator.ilshift,
+            ">>": py_operator.irshift,
+            "@": py_operator.imatmul,
+        }
+        operation = in_place_operators.get(node.operator)
+        if operation is None:
+            raise PyQRuntimeError(f"Opérateur d'affectation inconnu : {node.operator}", node)
         try:
-            if node.operator == "+":
-                result = current + value
-            elif node.operator == "-":
-                result = current - value
-            elif node.operator == "*":
-                result = current * value
-            elif node.operator == "/":
-                result = current / value
-            elif node.operator == "//":
-                result = current // value
-            elif node.operator == "%":
-                result = current % value
-            elif node.operator == "**":
-                result = current ** value
-            elif node.operator == "&":
-                result = current & value
-            elif node.operator == "|":
-                result = current | value
-            elif node.operator == "^":
-                result = current ^ value
-            elif node.operator == "<<":
-                result = current << value
-            elif node.operator == ">>":
-                result = current >> value
-            else:
-                raise PyQRuntimeError(
-                    f"Opérateur d'affectation inconnu : {node.operator}",
-                    node
-                )
-
-        except ZeroDivisionError:
-            raise PyQRuntimeError(
-                "Division par zéro",
-                node
-            )
-
-        except (TypeError, ValueError, OverflowError):
-            raise PyQRuntimeError(
-                "Opération impossible entre ces valeurs",
-                node
-            )
-
-        self.environment.set(
-            node.name,
-            result
-        )
-
+            result = operation(current, value)
+        except ZeroDivisionError as error:
+            raise PyQRuntimeError("Division par zéro", node) from error
+        except (TypeError, ValueError, OverflowError) as error:
+            raise PyQRuntimeError("Opération impossible entre ces valeurs", node) from error
+        self.environment.set(node.name, result)
         return result
 
     def execute_IndexAssignment(self, node):
