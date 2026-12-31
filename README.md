@@ -62,6 +62,8 @@ PyQ prend actuellement en charge :
 - Listes
 - Listes imbriquées
 - Déballage `*` dans les affichages de listes, tuples et ensembles, et `**` dans les dictionnaires
+- Affectations en chaîne `a = b = valeur`, avec évaluation unique de la valeur affectée
+- Opérateurs d'affectation augmentée en place pour les listes, ensembles et dictionnaires, avec conservation des alias
 - Compréhensions de listes, ensembles et dictionnaires avec plusieurs clauses `pour` et filtres `si`
 - Constructeurs `liste()`, `tuple()` et `dictionnaire()`
 - Fonctions de collections `enumerer()` avec index de départ, `trier()` et `inverser()`
