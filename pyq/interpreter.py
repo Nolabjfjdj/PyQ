@@ -370,7 +370,8 @@ class Interpreter:
                 ) from error
             for value in values:
                 bind_target(target, value)
-                if condition is not None and not self.is_truthy(self.execute(condition)):
+                conditions = condition if isinstance(condition, list) else ([condition] if condition is not None else [])
+                if any(not self.is_truthy(self.execute(test)) for test in conditions):
                     continue
                 if index + 1 < len(clauses):
                     visit(index + 1)
