@@ -65,6 +65,7 @@ PyQ prend actuellement en charge :
 - Affectations en chaîne `a = b = valeur`, avec évaluation unique de la valeur affectée
 - Opérateurs d'affectation augmentée en place pour les listes, ensembles et dictionnaires, avec conservation des alias
 - Compréhensions de listes, ensembles et dictionnaires avec plusieurs clauses `pour` et filtres `si`
+- Plusieurs filtres `si` peuvent suivre une clause `pour` dans une compréhension
 - Constructeurs `liste()`, `tuple()` et `dictionnaire()`
 - Fonctions de collections `enumerer()` avec index de départ, `trier()` et `inverser()`
 - Tests logiques de collections avec `tous()` et `au_moins_un()`
