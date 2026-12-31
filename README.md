@@ -51,13 +51,23 @@ PyQ prend actuellement en charge :
 - Opérateurs d'appartenance `dans` et `pas dans`
 - Opérateurs d'identité `est` et `n'est pas`
 - Conditions `si`, `sinon` et `sinon si`
+- Expressions conditionnelles `valeur si condition sinon autre_valeur`, évaluées de façon paresseuse
+- Priorité logique de `non`, `et` et `ou` alignée sur Python, avec court-circuit
 - Blocs avec indentation
 - Boucles `tantque`
 - Boucles `pour`
+- Déballage de cibles simples, imbriquées et étoilées dans les boucles `pour`
+- Blocs `sinon` après les boucles `pour` et `tantque`, exécutés uniquement quand la boucle se termine sans `interrompre`
 - `interrompre`
 - `continuer`
 - Listes
 - Listes imbriquées
+- Déballage `*` dans les affichages de listes, tuples et ensembles, et `**` dans les dictionnaires
+- Affectations en chaîne `a = b = valeur`, avec évaluation unique de la valeur affectée
+- Opérateurs d'affectation augmentée en place pour les listes, ensembles et dictionnaires, avec conservation des alias
+- Affectations augmentées sur des index et clés, y compris les index imbriqués
+- Compréhensions de listes, ensembles et dictionnaires avec plusieurs clauses `pour` et filtres `si`
+- Plusieurs filtres `si` peuvent suivre une clause `pour` dans une compréhension
 - Constructeurs `liste()`, `tuple()` et `dictionnaire()`
 - Fonctions de collections `enumerer()` avec index de départ, `trier()` et `inverser()`
 - Tests logiques de collections avec `tous()` et `au_moins_un()`
@@ -68,8 +78,12 @@ PyQ prend actuellement en charge :
 - Tranches
 - Méthodes de listes
 - Méthodes de chaînes, nettoyage, découpage avancé et remplissage du texte
+- Chaînes formatées avec expressions, conversions `!s`/`!r`/`!a`, formatage numérique et accolades échappées
+- Littéraux d'octets ASCII `b"..."`, indexation et tranches
+- Opérateurs binaires `&`, `|`, `^`, `<<`, `>>` et `~`, avec leurs priorités d'exécution
 - Fonctions
-- Paramètres de fonctions
+- Paramètres positionnels uniquement (`/`), paramètres nommés uniquement (`*`), valeurs par défaut, `*args` et `**kwargs`
+- Expansion d'arguments avec `fonction(*valeurs, **options)`
 - Portées locales
 - Valeurs de retour avec `retourner`
 - Fonctions utilisées dans des expressions

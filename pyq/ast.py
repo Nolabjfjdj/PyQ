@@ -18,6 +18,18 @@ class StringLiteral(Node):
 
 
 @dataclass
+class BytesLiteral(Node):
+    value: bytes
+    line: int | None = None
+
+
+@dataclass
+class FormattedString(Node):
+    parts: list
+    line: int | None = None
+
+
+@dataclass
 class NumberLiteral(Node):
     value: int | float
     line: int | None = None
@@ -52,12 +64,25 @@ class TupleLiteral(Node):
 
 
 @dataclass
+class DisplayExpansion(Node):
+    value: Node
+    line: int | None = None
+
+
+@dataclass
+class MappingExpansion(Node):
+    value: Node
+    line: int | None = None
+
+
+@dataclass
 class ListComprehension(Node):
     element: Node
     variable: str
     iterable: Node
     condition: Node | None = None
     line: int | None = None
+    clauses: list | None = None
 
 
 @dataclass
@@ -73,6 +98,23 @@ class DictComprehension(Node):
     iterable: Node
     condition: Node | None = None
     line: int | None = None
+    clauses: list | None = None
+
+
+@dataclass
+class SetLiteral(Node):
+    elements: list
+    line: int | None = None
+
+
+@dataclass
+class SetComprehension(Node):
+    element: Node
+    variable: str
+    iterable: Node
+    condition: Node | None = None
+    line: int | None = None
+    clauses: list | None = None
 
 
 @dataclass
@@ -113,6 +155,13 @@ class NamedArgument(Node):
 
 
 @dataclass
+class ArgumentExpansion(Node):
+    value: Node
+    kind: str
+    line: int | None = None
+
+
+@dataclass
 class FunctionCall(Node):
     name: str
     arguments: list
@@ -122,6 +171,25 @@ class FunctionCall(Node):
 @dataclass
 class VariableAssignment(Node):
     name: str
+    value: Node
+    line: int | None = None
+
+
+@dataclass
+class ChainedAssignment(Node):
+    names: list
+    value: Node
+    line: int | None = None
+
+
+@dataclass
+class StarredTarget(Node):
+    target: object
+
+
+@dataclass
+class UnpackAssignment(Node):
+    targets: list
     value: Node
     line: int | None = None
 
@@ -143,6 +211,15 @@ class IndexAssignment(Node):
 
 
 @dataclass
+class IndexCompoundAssignment(Node):
+    target: Node
+    index: Node
+    operator: str
+    value: Node
+    line: int | None = None
+
+
+@dataclass
 class FunctionDefinition(Node):
     name: str
     parameters: list
@@ -152,6 +229,7 @@ class FunctionDefinition(Node):
     is_classmethod: bool = False
     property_name: str | None = None
     line: int | None = None
+    signature: dict | None = None
 
 
 @dataclass
@@ -183,10 +261,25 @@ class Comparison(Node):
 
 
 @dataclass
+class ComparisonChain(Node):
+    operands: list
+    operators: list
+    line: int | None = None
+
+
+@dataclass
 class LogicalOperation(Node):
     left: Node
     operator: str
     right: Node
+    line: int | None = None
+
+
+@dataclass
+class ConditionalExpression(Node):
+    value_if_true: Node
+    condition: Node
+    value_if_false: Node
     line: int | None = None
 
 
@@ -209,6 +302,7 @@ class IfStatement(Node):
 class WhileStatement(Node):
     condition: Node
     body: list
+    else_body: list | None = None
     line: int | None = None
 
 
@@ -217,6 +311,7 @@ class ForStatement(Node):
     variable: str
     iterable: Node
     body: list
+    else_body: list | None = None
     line: int | None = None
 
 

@@ -5,30 +5,43 @@ from .ast import (
     AttributeAccess,
     AttributeAssignment,
     StringLiteral,
+    BytesLiteral,
+    FormattedString,
     NumberLiteral,
     BooleanLiteral,
     NullLiteral,
     Identifier,
     ListLiteral,
     TupleLiteral,
+    DisplayExpansion,
+    MappingExpansion,
     ListComprehension,
     DictLiteral,
     DictComprehension,
+    SetLiteral,
+    SetComprehension,
     IndexAccess,
     SliceAccess,
     MethodCall,
     FunctionCall,
     NamedArgument,
+    ArgumentExpansion,
     ImportStatement,
     VariableAssignment,
+    ChainedAssignment,
+    StarredTarget,
+    UnpackAssignment,
     CompoundAssignment,
     IndexAssignment,
+    IndexCompoundAssignment,
     FunctionDefinition,
     ReturnStatement,
     RaiseStatement,
     BinaryOperation,
     Comparison,
+    ComparisonChain,
     LogicalOperation,
+    ConditionalExpression,
     UnaryOperation,
     IfStatement,
     WhileStatement,
@@ -37,6 +50,7 @@ from .ast import (
     ContinueStatement,
     TryStatement,
 )
+from .lexer import Lexer
 
 
 class Parser:
@@ -238,10 +252,16 @@ class Parser:
         elif next_token.type == "EQUALS":
             statement = self.parse_assignment()
 
+        elif next_token.type == "COMMA":
+            statement = self.parse_unpack_assignment()
+
         elif next_token.type in (
             "PLUS_EQUALS", "MINUS_EQUALS", "STAR_EQUALS",
             "SLASH_EQUALS", "MODULO_EQUALS",
             "DOUBLE_SLASH_EQUALS", "DOUBLE_STAR_EQUALS",
+            "LEFT_SHIFT_EQUALS", "RIGHT_SHIFT_EQUALS",
+            "AMPERSAND_EQUALS", "PIPE_EQUALS", "CARET_EQUALS",
+            "AT_EQUALS",
         ):
             statement = self.parse_compound_assignment()
 
@@ -293,7 +313,7 @@ class Parser:
         self.expect("DOT")
         name = self.expect("IDENTIFIER").value
         self.expect("EQUALS")
-        value = self.parse_expression()
+        value = self.parse_expression_list()
         return AttributeAssignment(target, name, value)
 
     def parse_import(self):
@@ -314,30 +334,102 @@ class Parser:
         self.expect("LPAREN")
 
         parameters = []
-        default_found = False
+        positional_only = []
+        positional_or_keyword = []
+        keyword_only = []
+        vararg = None
+        kwarg = None
+        keyword_only_mode = False
+        positional_default_found = False
 
         if self.current().type != "RPAREN":
             while True:
-                parameter = self.expect("IDENTIFIER").value
-                default_value = None
+                if self.current().type == "SLASH":
+                    if not positional_or_keyword or positional_only:
+                        self.error("'/' doit suivre des paramètres positionnels")
+                    self.advance()
+                    positional_only = list(positional_or_keyword)
+                    positional_or_keyword.clear()
+                    if self.current().type == "RPAREN":
+                        break
+                    if self.current().type != "COMMA":
+                        self.error("une virgule est attendue après '/'")
+                    self.advance()
+                    continue
 
+                if self.current().type == "STAR":
+                    if keyword_only_mode:
+                        self.error("un seul séparateur '*' est autorisé")
+                    self.advance()
+                    keyword_only_mode = True
+                    if self.current().type == "IDENTIFIER":
+                        vararg = self.advance().value
+                    elif self.current().type != "COMMA":
+                        self.error("un nom de paramètre est attendu après '*'")
+                    if self.current().type == "COMMA":
+                        self.advance()
+                        if self.current().type == "RPAREN":
+                            self.error("aucun paramètre ne suit '*'")
+                    elif self.current().type != "RPAREN":
+                        self.error("une virgule est attendue après le paramètre étoilé")
+                    else:
+                        continue
+                    continue
+
+                if self.current().type == "DOUBLE_STAR":
+                    self.advance()
+                    if self.current().type != "IDENTIFIER":
+                        self.error("un nom de paramètre est attendu après '**'")
+                    kwarg = self.advance().value
+                    if self.current().type == "COMMA":
+                        self.advance()
+                        if self.current().type != "RPAREN":
+                            self.error("'**kwargs' doit être le dernier paramètre")
+                    elif self.current().type != "RPAREN":
+                        self.error("une virgule ou ')' est attendue après '**kwargs'")
+                    break
+
+                parameter = self.expect("IDENTIFIER").value
+                if parameter in (name for name, _ in parameters):
+                    self.error(f"paramètre répété : {parameter}")
+
+                if self.current().type == "COLON":
+                    self.advance()
+                    self.parse_expression()
+
+                default_value = None
                 if self.current().type == "EQUALS":
                     self.advance()
                     default_value = self.parse_expression()
-                    default_found = True
-                elif default_found:
-                    raise SyntaxError(
-                        f"Paramètre sans valeur par défaut après un paramètre avec valeur par défaut à la ligne {self.current().position}"
-                    )
 
                 parameters.append((parameter, default_value))
+                if keyword_only_mode:
+                    keyword_only.append(parameter)
+                else:
+                    positional_or_keyword.append(parameter)
+                    if default_value is not None:
+                        positional_default_found = True
+                    elif positional_default_found:
+                        self.error(
+                            "paramètre positionnel obligatoire après un paramètre avec valeur par défaut"
+                        )
 
                 if self.current().type != "COMMA":
                     break
-
                 self.advance()
+                if self.current().type == "RPAREN":
+                    break
 
         self.expect("RPAREN")
+        if not positional_only:
+            positional_only = []
+        signature = {
+            "positional_only": positional_only,
+            "positional_or_keyword": positional_or_keyword,
+            "keyword_only": keyword_only,
+            "vararg": vararg,
+            "kwarg": kwarg,
+        }
         self.expect("COLON")
         self.expect("NEWLINE")
         self.expect("INDENT")
@@ -359,7 +451,8 @@ class Parser:
             body,
             is_static=is_static,
             is_property=is_property,
-            is_classmethod=is_classmethod
+            is_classmethod=is_classmethod,
+            signature=signature
         )
 
     def parse_property_setter(self, property_name):
@@ -410,7 +503,7 @@ class Parser:
                 line=token.position
             )
 
-        value = self.parse_expression()
+        value = self.parse_expression_list()
 
         if self.current().type == "NEWLINE":
             self.advance()
@@ -592,15 +685,25 @@ class Parser:
         if self.current().type == "DEDENT":
             self.advance()
 
+        else_body = self.parse_loop_else()
         return WhileStatement(
             condition,
-            body
+            body,
+            else_body
         )
 
     def parse_for(self):
         self.expect("IDENTIFIER")
 
-        variable = self.expect("IDENTIFIER").value
+        variable = self.parse_target_pattern()
+        if self.current().type == "COMMA":
+            targets = [variable]
+            while self.current().type == "COMMA":
+                self.advance()
+                if self.current().type == "IDENTIFIER" and self.current().value == "dans":
+                    break
+                targets.append(self.parse_target_pattern())
+            variable = targets
 
         if (
             self.current().type != "IDENTIFIER"
@@ -629,23 +732,93 @@ class Parser:
         if self.current().type == "DEDENT":
             self.advance()
 
+        else_body = self.parse_loop_else()
         return ForStatement(
             variable,
             iterable,
-            body
+            body,
+            else_body
         )
+
+    def parse_loop_else(self):
+        if self.current().type != "IDENTIFIER" or self.current().value != "sinon":
+            return None
+        self.advance()
+        if self.current().type == "IDENTIFIER" and self.current().value == "si":
+            self.error("'sinon si' n'est pas valide après une boucle")
+        self.expect("COLON")
+        self.expect("NEWLINE")
+        self.expect("INDENT")
+        body = []
+        self.skip_newlines()
+        while self.current().type not in ("DEDENT", "EOF"):
+            body.append(self.parse_statement())
+            self.skip_newlines()
+        if self.current().type == "DEDENT":
+            self.advance()
+        return body
 
     def parse_assignment(self):
-        name = self.expect("IDENTIFIER").value
-
+        names = [self.expect("IDENTIFIER").value]
         self.expect("EQUALS")
+        while (
+            self.current().type == "IDENTIFIER"
+            and self.position + 1 < len(self.tokens)
+            and self.tokens[self.position + 1].type == "EQUALS"
+        ):
+            names.append(self.advance().value)
+            self.advance()
+        value = self.parse_expression_list()
+        if len(names) == 1:
+            return VariableAssignment(names[0], value)
+        return ChainedAssignment(names, value)
 
-        value = self.parse_expression()
+    def parse_unpack_assignment(self):
+        targets = [self.parse_target_pattern()]
+        while self.current().type == "COMMA":
+            self.advance()
+            if self.current().type in ("EQUALS", "NEWLINE"):
+                break
+            targets.append(self.parse_target_pattern())
+        self.expect("EQUALS")
+        value = self.parse_expression_list()
+        return UnpackAssignment(targets, value)
 
-        return VariableAssignment(
-            name,
-            value
-        )
+    def parse_target_pattern(self):
+        if self.current().type == "STAR":
+            self.advance()
+            if self.current().type != "IDENTIFIER":
+                self.error("une cible après '*' doit être un nom de variable")
+            return StarredTarget(self.advance().value)
+
+        if self.current().type in ("LPAREN", "LBRACKET"):
+            opener = self.advance().type
+            closer = "RPAREN" if opener == "LPAREN" else "RBRACKET"
+            items = []
+            if self.current().type != closer:
+                items.append(self.parse_target_pattern())
+                while self.current().type == "COMMA":
+                    self.advance()
+                    if self.current().type == closer:
+                        break
+                    items.append(self.parse_target_pattern())
+            self.expect(closer)
+            return items
+
+        return self.expect("IDENTIFIER").value
+
+    def parse_expression_list(self):
+        first = self.parse_expression()
+        if self.current().type != "COMMA":
+            return first
+
+        elements = [first]
+        while self.current().type == "COMMA":
+            self.advance()
+            if self.current().type in ("NEWLINE", "EOF", "RPAREN", "RBRACKET", "RBRACE"):
+                break
+            elements.append(self.parse_expression())
+        return TupleLiteral(elements)
 
     def parse_compound_assignment(self):
         name = self.expect("IDENTIFIER").value
@@ -655,59 +828,46 @@ class Parser:
             "STAR_EQUALS": "*", "SLASH_EQUALS": "/",
             "MODULO_EQUALS": "%", "DOUBLE_SLASH_EQUALS": "//",
             "DOUBLE_STAR_EQUALS": "**",
+            "LEFT_SHIFT_EQUALS": "<<", "RIGHT_SHIFT_EQUALS": ">>",
+            "AMPERSAND_EQUALS": "&", "PIPE_EQUALS": "|", "CARET_EQUALS": "^",
+            "AT_EQUALS": "@",
         }
         value = self.parse_expression()
         return CompoundAssignment(name, operators[token.type], value)
 
     def parse_index_assignment(self):
-        name = self.expect("IDENTIFIER").value
+        target = Identifier(self.expect("IDENTIFIER").value)
+        while self.current().type == "LBRACKET":
+            self.advance()
+            index = self.parse_expression()
+            self.expect("RBRACKET")
+            target = IndexAccess(target, index)
 
-        target = Identifier(name)
-
-        self.expect("LBRACKET")
-
-        index = self.parse_expression()
-
-        self.expect("RBRACKET")
+        token = self.current()
+        operators = {
+            "PLUS_EQUALS": "+", "MINUS_EQUALS": "-",
+            "STAR_EQUALS": "*", "SLASH_EQUALS": "/",
+            "MODULO_EQUALS": "%", "DOUBLE_SLASH_EQUALS": "//",
+            "DOUBLE_STAR_EQUALS": "**", "LEFT_SHIFT_EQUALS": "<<",
+            "RIGHT_SHIFT_EQUALS": ">>", "AMPERSAND_EQUALS": "&",
+            "PIPE_EQUALS": "|", "CARET_EQUALS": "^", "AT_EQUALS": "@",
+        }
+        if token.type in operators:
+            self.advance()
+            if not isinstance(target, IndexAccess):
+                self.error("une affectation augmentée par index attend un index", token)
+            return IndexCompoundAssignment(target.target, target.index, operators[token.type], self.parse_expression())
         self.expect("EQUALS")
-
-        value = self.parse_expression()
-
-        return IndexAssignment(
-            target,
-            index,
-            value
-        )
+        if not isinstance(target, IndexAccess):
+            self.error("une affectation par index attend un index")
+        return IndexAssignment(target.target, target.index, self.parse_expression())
 
     def parse_function_call(self):
         name = self.expect("IDENTIFIER").value
 
         self.expect("LPAREN")
 
-        arguments = []
-
-        if self.current().type != "RPAREN":
-            while True:
-                if (
-                    self.current().type == "IDENTIFIER"
-                    and self.tokens[self.position + 1].type == "EQUALS"
-                ):
-                    name_token = self.advance()
-                    self.advance()
-                    arguments.append(
-                        NamedArgument(
-                            name_token.value,
-                            self.parse_expression(),
-                            line=name_token.position
-                        )
-                    )
-                else:
-                    arguments.append(self.parse_expression())
-
-                if self.current().type != "COMMA":
-                    break
-
-                self.advance()
+        arguments = self.parse_call_arguments()
 
         self.expect("RPAREN")
 
@@ -716,7 +876,40 @@ class Parser:
             arguments
         )
 
+    def parse_call_arguments(self):
+        arguments = []
+        if self.current().type != "RPAREN":
+            while True:
+                token = self.current()
+                if token.type in ("STAR", "DOUBLE_STAR"):
+                    kind = "keyword" if self.advance().type == "DOUBLE_STAR" else "positional"
+                    arguments.append(ArgumentExpansion(self.parse_expression(), kind, line=token.position))
+                elif self.current().type == "IDENTIFIER" and self.tokens[self.position + 1].type == "EQUALS":
+                    name_token = self.advance()
+                    self.advance()
+                    arguments.append(NamedArgument(name_token.value, self.parse_expression(), line=name_token.position))
+                else:
+                    arguments.append(self.parse_expression())
+                if self.current().type != "COMMA":
+                    break
+                self.advance()
+                if self.current().type == "RPAREN":
+                    break
+        return arguments
+
     def parse_expression(self):
+        value = self.parse_or()
+        if self.current().type == "IDENTIFIER" and self.current().value == "si":
+            token = self.advance()
+            condition = self.parse_or()
+            if self.current().type != "IDENTIFIER" or self.current().value != "sinon":
+                self.error("une conditionnelle expression doit contenir 'sinon'")
+            self.advance()
+            otherwise = self.parse_expression()
+            return ConditionalExpression(value, condition, otherwise, line=token.position)
+        return value
+
+    def parse_expression_without_conditional(self):
         return self.parse_or()
 
     def parse_or(self):
@@ -740,7 +933,7 @@ class Parser:
         return expression
 
     def parse_and(self):
-        expression = self.parse_comparison()
+        expression = self.parse_not()
 
         while (
             self.current().type == "IDENTIFIER"
@@ -748,7 +941,7 @@ class Parser:
         ):
             token = self.advance()
 
-            right = self.parse_comparison()
+            right = self.parse_not()
 
             expression = LogicalOperation(
                 expression,
@@ -759,126 +952,103 @@ class Parser:
 
         return expression
 
-    def parse_comparison(self):
-        expression = self.parse_addition()
+    def parse_not(self):
+        if self.current().type == "IDENTIFIER" and self.current().value == "non":
+            token = self.advance()
+            return UnaryOperation("non", self.parse_not(), line=token.position)
+        return self.parse_comparison()
 
-        comparison_operators = {
-            "EQUALS_EQUALS",
-            "NOT_EQUALS",
-            "GREATER",
-            "LESS",
-            "GREATER_EQUALS",
-            "LESS_EQUALS",
+    def parse_comparison(self):
+        operands = [self.parse_bitwise_or()]
+        operators = []
+        token_line = self.current().position
+
+        token_operators = {
+            "EQUALS_EQUALS": "==",
+            "NOT_EQUALS": "!=",
+            "GREATER": ">",
+            "LESS": "<",
+            "GREATER_EQUALS": ">=",
+            "LESS_EQUALS": "<=",
         }
 
         while True:
-            if self.current().type in comparison_operators:
-                token = self.advance()
-                right = self.parse_addition()
+            token = self.current()
+            operator = token_operators.get(token.type)
 
-                expression = Comparison(
-                    expression,
-                    token.value,
-                    right,
-                    line=token.position
-                )
-                continue
+            if operator is None and token.type == "IDENTIFIER":
+                if token.value == "est":
+                    self.advance()
+                    if self.current().type == "IDENTIFIER" and self.current().value == "pas":
+                        self.advance()
+                        operator = "n'est pas"
+                    else:
+                        operator = "est"
+                elif token.value == "n'est":
+                    self.advance()
+                    if self.current().type != "IDENTIFIER" or self.current().value != "pas":
+                        self.error("attendu pas après n'est")
+                    self.advance()
+                    operator = "n'est pas"
+                elif token.value == "dans":
+                    self.advance()
+                    operator = "dans"
+                elif token.value == "pas":
+                    self.advance()
+                    if self.current().type != "IDENTIFIER" or self.current().value != "dans":
+                        self.error("attendu dans après pas")
+                    self.advance()
+                    operator = "pas dans"
 
-            if (
-                self.current().type == "IDENTIFIER"
-                and self.current().value == "est"
-            ):
-                token = self.advance()
-                right = self.parse_addition()
-
-                expression = Comparison(
-                    expression,
-                    "est",
-                    right,
-                    line=token.position
-                )
-                continue
-
-            if (
-                self.current().type == "IDENTIFIER"
-                and self.current().value == "n'est"
-            ):
-                token = self.advance()
-
-                if (
-                    self.current().type != "IDENTIFIER"
-                    or self.current().value != "pas"
-                ):
-                    self.error("attendu pas après n'est")
-
+            elif operator is not None:
                 self.advance()
-                right = self.parse_addition()
 
-                expression = Comparison(
-                    expression,
-                    "n'est pas",
-                    right,
-                    line=token.position
-                )
-                continue
+            if operator is None:
+                break
 
-            if (
-                self.current().type == "IDENTIFIER"
-                and self.current().value == "dans"
-            ):
-                token = self.advance()
-                right = self.parse_addition()
+            if not operators:
+                token_line = token.position
+            operators.append(operator)
+            operands.append(self.parse_bitwise_or())
 
-                expression = Comparison(
-                    expression,
-                    "dans",
-                    right,
-                    line=token.position
-                )
-                continue
+        if not operators:
+            return operands[0]
+        if len(operators) == 1:
+            return Comparison(operands[0], operators[0], operands[1], line=token_line)
+        return ComparisonChain(operands, operators, line=token_line)
 
-            if (
-                self.current().type == "IDENTIFIER"
-                and self.current().value == "pas"
-            ):
-                token = self.advance()
+    def parse_bitwise_or(self):
+        expression = self.parse_bitwise_xor()
+        while self.current().type == "PIPE":
+            token = self.advance()
+            expression = BinaryOperation(expression, "|", self.parse_bitwise_xor(), line=token.position)
+        return expression
 
-                if (
-                    self.current().type != "IDENTIFIER"
-                    or self.current().value != "dans"
-                ):
-                    self.error("attendu dans après pas")
+    def parse_bitwise_xor(self):
+        expression = self.parse_bitwise_and()
+        while self.current().type == "CARET":
+            token = self.advance()
+            expression = BinaryOperation(expression, "^", self.parse_bitwise_and(), line=token.position)
+        return expression
 
-                self.advance()
-                right = self.parse_addition()
+    def parse_bitwise_and(self):
+        expression = self.parse_shift()
+        while self.current().type == "AMPERSAND":
+            token = self.advance()
+            expression = BinaryOperation(expression, "&", self.parse_shift(), line=token.position)
+        return expression
 
-                expression = Comparison(
-                    expression,
-                    "pas dans",
-                    right,
-                    line=token.position
-                )
-                continue
-
-            break
-
+    def parse_shift(self):
+        expression = self.parse_addition()
+        while self.current().type in ("LEFT_SHIFT", "RIGHT_SHIFT"):
+            token = self.advance()
+            expression = BinaryOperation(expression, token.value, self.parse_addition(), line=token.position)
         return expression
 
     def parse_unary(self):
-        if (
-            self.current().type == "IDENTIFIER"
-            and self.current().value == "non"
-        ):
+        if self.current().type == "TILDE":
             token = self.advance()
-
-            operand = self.parse_unary()
-
-            return UnaryOperation(
-                "non",
-                operand,
-                line=token.position
-            )
-
+            return UnaryOperation("~", self.parse_unary(), line=token.position)
         if self.current().type == "MINUS":
             token = self.advance()
 
@@ -922,7 +1092,7 @@ class Parser:
     def parse_multiplication(self):
         expression = self.parse_unary()
 
-        while self.current().type in ("STAR", "SLASH", "DOUBLE_SLASH", "MODULO"):
+        while self.current().type in ("STAR", "SLASH", "DOUBLE_SLASH", "MODULO", "AT"):
             token = self.advance()
             right = self.parse_unary()
 
@@ -954,6 +1124,10 @@ class Parser:
     def parse_primary(self):
         token = self.current()
 
+        if token.type == "STAR":
+            self.advance()
+            return DisplayExpansion(self.parse_expression(), line=token.position)
+
         if token.type == "STRING":
             self.advance()
 
@@ -964,13 +1138,38 @@ class Parser:
 
             return self.parse_postfix(expression)
 
+        if token.type == "BYTES":
+            self.advance()
+            return self.parse_postfix(BytesLiteral(token.value, line=token.position))
+
+        if token.type == "FSTRING":
+            self.advance()
+            expression = self.parse_formatted_string(token)
+            return self.parse_postfix(expression)
+
         if token.type == "NUMBER":
             self.advance()
-
-            if "." in token.value:
-                value = float(token.value)
-            else:
-                value = int(token.value)
+            literal = token.value.replace("_", "")
+            try:
+                if literal[-1:] in ("j", "J"):
+                    value = complex(literal)
+                elif literal.lower().startswith(("0x", "0o", "0b")):
+                    value = int(literal, 0)
+                elif (
+                    literal.isdigit()
+                    and len(literal) > 1
+                    and literal.startswith("0")
+                    and any(digit != "0" for digit in literal)
+                ):
+                    raise ValueError("leading zeros in decimal integer literals are not permitted")
+                elif any(character in literal.lower() for character in (".", "e")):
+                    value = float(literal)
+                else:
+                    value = int(literal, 10)
+            except (ValueError, OverflowError) as error:
+                raise SyntaxError(
+                    f"Littéral numérique invalide à la ligne {token.position}"
+                ) from error
 
             expression = NumberLiteral(
                 value,
@@ -1019,32 +1218,7 @@ class Parser:
 
             elif self.current().type == "LPAREN":
                 self.advance()
-
-                arguments = []
-
-                if self.current().type != "RPAREN":
-                    while True:
-                        if (
-                            self.current().type == "IDENTIFIER"
-                            and self.tokens[self.position + 1].type == "EQUALS"
-                        ):
-                            name_token = self.advance()
-                            self.advance()
-                            arguments.append(
-                                NamedArgument(
-                                    name_token.value,
-                                    self.parse_expression(),
-                                    line=name_token.position
-                                )
-                            )
-                        else:
-                            arguments.append(self.parse_expression())
-
-                        if self.current().type != "COMMA":
-                            break
-
-                        self.advance()
-
+                arguments = self.parse_call_arguments()
                 self.expect("RPAREN")
 
                 expression = FunctionCall(
@@ -1108,6 +1282,111 @@ class Parser:
             "expression invalide",
             token
         )
+
+    def parse_formatted_string(self, token):
+        text = token.value
+        parts = []
+        literal = []
+        index = 0
+        while index < len(text):
+            if text.startswith("{{", index):
+                literal.append("{")
+                index += 2
+                continue
+            if text.startswith("}}", index):
+                literal.append("}")
+                index += 2
+                continue
+            if text[index] == "}":
+                self.error("accolade fermante isolée dans une chaîne formatée", token)
+            if text[index] != "{":
+                literal.append(text[index])
+                index += 1
+                continue
+
+            if literal:
+                parts.append(("literal", "".join(literal), None, None))
+                literal = []
+            start = index + 1
+            index = start
+            depth = 0
+            quote = None
+            escaped = False
+            while index < len(text):
+                char = text[index]
+                if quote:
+                    if escaped:
+                        escaped = False
+                    elif char == "\\":
+                        escaped = True
+                    elif char == quote:
+                        quote = None
+                elif char in "'\"":
+                    quote = char
+                elif char in "([":
+                    depth += 1
+                elif char in ")]":
+                    depth -= 1
+                elif char == "}" and depth == 0:
+                    break
+                index += 1
+            if index >= len(text):
+                self.error("champ non terminé dans une chaîne formatée", token)
+            field = text[start:index].strip()
+            if not field:
+                self.error("champ vide dans une chaîne formatée", token)
+            conversion = None
+            format_spec = None
+            split = self.find_fstring_suffix(field)
+            if split is not None:
+                field, suffix_type, suffix_value = field[:split[0]], field[split[1]], field[split[1] + 1:]
+                if suffix_type == "!":
+                    if not suffix_value or suffix_value[0] not in "sra":
+                        self.error("conversion de chaîne formatée inconnue", token)
+                    conversion = suffix_value[0]
+                    if len(suffix_value) > 1:
+                        if suffix_value[1] != ":":
+                            self.error("format de champ invalide", token)
+                        format_spec = suffix_value[2:]
+                else:
+                    format_spec = suffix_value
+            try:
+                nested = Parser(Lexer(field).tokenize())
+                value_node = nested.parse_expression()
+                while nested.current().type == "NEWLINE":
+                    nested.advance()
+                if nested.current().type != "EOF":
+                    self.error("expression invalide dans une chaîne formatée", token)
+            except SyntaxError as error:
+                self.error(f"expression invalide dans une chaîne formatée : {error}", token)
+            parts.append(("expression", value_node, conversion, format_spec))
+            index += 1
+        if literal:
+            parts.append(("literal", "".join(literal), None, None))
+        return FormattedString(parts, line=token.position)
+
+    @staticmethod
+    def find_fstring_suffix(field):
+        depth = 0
+        quote = None
+        escaped = False
+        for index, char in enumerate(field):
+            if quote:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == quote:
+                    quote = None
+            elif char in "'\"":
+                quote = char
+            elif char in "([":
+                depth += 1
+            elif char in ")]":
+                depth -= 1
+            elif depth == 0 and char in "!:":
+                return index, index
+        return None
 
     def parse_postfix(self, expression):
         while True:
@@ -1194,13 +1473,7 @@ class Parser:
 
                 if self.current().type == "LPAREN":
                     self.advance()
-                    arguments = []
-                    if self.current().type != "RPAREN":
-                        while True:
-                            arguments.append(self.parse_expression())
-                            if self.current().type != "COMMA":
-                                break
-                            self.advance()
+                    arguments = self.parse_call_arguments()
                     self.expect("RPAREN")
                     expression = MethodCall(expression, name, arguments, line=token.position)
                 else:
@@ -1236,28 +1509,8 @@ class Parser:
             self.current().type == "IDENTIFIER"
             and self.current().value == "pour"
         ):
-            self.advance()
-            variable = self.expect("IDENTIFIER").value
-
-            if (
-                self.current().type != "IDENTIFIER"
-                or self.current().value != "dans"
-            ):
-                self.error(
-                    f"attendu 'dans', obtenu {self.current().value}"
-                )
-
-            self.advance()
-            iterable = self.parse_expression()
-            condition = None
-
-            if (
-                self.current().type == "IDENTIFIER"
-                and self.current().value == "si"
-            ):
-                self.advance()
-                condition = self.parse_expression()
-
+            clauses = self.parse_comprehension_clauses()
+            variable, iterable, condition = clauses[0]
             self.expect("RBRACKET")
 
             return ListComprehension(
@@ -1265,7 +1518,8 @@ class Parser:
                 variable,
                 iterable,
                 condition,
-                line=token.position
+                line=token.position,
+                clauses=clauses
             )
 
         elements.append(element)
@@ -1289,76 +1543,88 @@ class Parser:
 
     def parse_dict(self):
         token = self.expect("LBRACE")
-
-        entries = []
-
         self.skip_newlines()
+        if self.current().type == "RBRACE":
+            self.advance()
+            return DictLiteral([], line=token.position)
 
-        if self.current().type != "RBRACE":
-            key = self.parse_expression()
+        is_dict = self.current().type == "DOUBLE_STAR"
+        entries = []
+        elements = []
+        if is_dict:
+            self.advance()
+            entries.append(MappingExpansion(self.parse_expression(), line=token.position))
+        else:
+            first = self.parse_expression()
             self.skip_newlines()
-            self.expect("COLON")
-            self.skip_newlines()
-            value = self.parse_expression()
-            self.skip_newlines()
-
-            if (
-                self.current().type == "IDENTIFIER"
-                and self.current().value == "pour"
-            ):
-                self.advance()
-                variable = self.expect("IDENTIFIER").value
-
-                if (
-                    self.current().type != "IDENTIFIER"
-                    or self.current().value != "dans"
-                ):
-                    self.error(
-                        f"attendu 'dans', obtenu {self.current().value}"
-                    )
-
-                self.advance()
-                iterable = self.parse_expression()
-                condition = None
-
-                if (
-                    self.current().type == "IDENTIFIER"
-                    and self.current().value == "si"
-                ):
-                    self.advance()
-                    condition = self.parse_expression()
-
-                self.expect("RBRACE")
-
-                return DictComprehension(
-                    key,
-                    value,
-                    variable,
-                    iterable,
-                    condition,
-                    line=token.position
-                )
-
-            entries.append((key, value))
-
-            while self.current().type == "COMMA":
+            if self.current().type == "COLON":
+                is_dict = True
                 self.advance()
                 self.skip_newlines()
+                value = self.parse_expression()
+                self.skip_newlines()
+                if self.current().type == "IDENTIFIER" and self.current().value == "pour":
+                    clauses = self.parse_comprehension_clauses()
+                    variable, iterable, condition = clauses[0]
+                    self.expect("RBRACE")
+                    return DictComprehension(first, value, variable, iterable, condition,
+                                             line=token.position, clauses=clauses)
+                entries.append((first, value))
+            elif self.current().type == "IDENTIFIER" and self.current().value == "pour":
+                clauses = self.parse_comprehension_clauses()
+                variable, iterable, condition = clauses[0]
+                self.expect("RBRACE")
+                return SetComprehension(first, variable, iterable, condition,
+                                        line=token.position, clauses=clauses)
+            else:
+                elements.append(first)
 
-                if self.current().type == "RBRACE":
-                    break
-
+        while self.current().type == "COMMA":
+            self.advance()
+            self.skip_newlines()
+            if self.current().type == "RBRACE":
+                break
+            if self.current().type == "DOUBLE_STAR":
+                if not is_dict:
+                    self.error("'**' ne peut apparaître que dans un dictionnaire")
+                token_expansion = self.advance()
+                entries.append(MappingExpansion(self.parse_expression(), line=token_expansion.position))
+            elif is_dict:
                 key = self.parse_expression()
                 self.skip_newlines()
                 self.expect("COLON")
                 self.skip_newlines()
-                value = self.parse_expression()
-                entries.append((key, value))
-                self.skip_newlines()
+                entries.append((key, self.parse_expression()))
+            else:
+                elements.append(self.parse_expression())
+            self.skip_newlines()
 
         self.expect("RBRACE")
-
-        return DictLiteral(
-            entries,
-            line=token.position
-        )
+        if is_dict:
+            return DictLiteral(entries, line=token.position)
+        return SetLiteral(elements, line=token.position)
+    def parse_comprehension_clauses(self):
+        clauses = []
+        while self.current().type == "IDENTIFIER" and self.current().value == "pour":
+            self.advance()
+            target = self.parse_target_pattern()
+            if self.current().type == "COMMA":
+                targets = [target]
+                while self.current().type == "COMMA":
+                    self.advance()
+                    if self.current().type == "IDENTIFIER" and self.current().value == "dans":
+                        break
+                    targets.append(self.parse_target_pattern())
+                target = targets
+            if self.current().type != "IDENTIFIER" or self.current().value != "dans":
+                self.error(f"attendu 'dans', obtenu {self.current().value}")
+            self.advance()
+            iterable = self.parse_expression_without_conditional()
+            conditions = []
+            while self.current().type == "IDENTIFIER" and self.current().value == "si":
+                self.advance()
+                conditions.append(self.parse_or())
+            clauses.append((target, iterable, conditions))
+        if not clauses:
+            self.error("une compréhension doit contenir 'pour'")
+        return clauses
