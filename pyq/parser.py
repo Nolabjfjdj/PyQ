@@ -1,4 +1,4 @@
-﻿from .ast import (
+from .ast import (
     Program,
     LambdaExpression,
     ClassDefinition,
@@ -28,6 +28,7 @@
     ArgumentExpansion,
     ImportStatement,
     VariableAssignment,
+    ChainedAssignment,
     StarredTarget,
     UnpackAssignment,
     CompoundAssignment,
@@ -756,16 +757,19 @@ class Parser:
         return body
 
     def parse_assignment(self):
-        name = self.expect("IDENTIFIER").value
-
+        names = [self.expect("IDENTIFIER").value]
         self.expect("EQUALS")
-
+        while (
+            self.current().type == "IDENTIFIER"
+            and self.position + 1 < len(self.tokens)
+            and self.tokens[self.position + 1].type == "EQUALS"
+        ):
+            names.append(self.advance().value)
+            self.advance()
         value = self.parse_expression_list()
-
-        return VariableAssignment(
-            name,
-            value
-        )
+        if len(names) == 1:
+            return VariableAssignment(names[0], value)
+        return ChainedAssignment(names, value)
 
     def parse_unpack_assignment(self):
         targets = [self.parse_target_pattern()]
@@ -1130,6 +1134,8 @@ class Parser:
                     value = complex(literal)
                 elif literal.lower().startswith(("0x", "0o", "0b")):
                     value = int(literal, 0)
+                elif len(literal) > 1 and literal.startswith("0") and any(digit != "0" for digit in literal):
+                    raise ValueError("leading zeros in decimal integer literals are not permitted")
                 elif any(character in literal.lower() for character in (".", "e")):
                     value = float(literal)
                 else:
