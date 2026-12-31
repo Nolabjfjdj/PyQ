@@ -64,6 +64,7 @@ PyQ prend actuellement en charge :
 - Déballage `*` dans les affichages de listes, tuples et ensembles, et `**` dans les dictionnaires
 - Affectations en chaîne `a = b = valeur`, avec évaluation unique de la valeur affectée
 - Opérateurs d'affectation augmentée en place pour les listes, ensembles et dictionnaires, avec conservation des alias
+- Affectations augmentées sur des index et clés, y compris les index imbriqués
 - Compréhensions de listes, ensembles et dictionnaires avec plusieurs clauses `pour` et filtres `si`
 - Plusieurs filtres `si` peuvent suivre une clause `pour` dans une compréhension
 - Constructeurs `liste()`, `tuple()` et `dictionnaire()`
