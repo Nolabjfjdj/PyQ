@@ -1,4 +1,4 @@
-from .ast import (
+﻿from .ast import (
     Program,
     LambdaExpression,
     ClassDefinition,
@@ -1134,7 +1134,12 @@ class Parser:
                     value = complex(literal)
                 elif literal.lower().startswith(("0x", "0o", "0b")):
                     value = int(literal, 0)
-                elif len(literal) > 1 and literal.startswith("0") and any(digit != "0" for digit in literal):
+                elif (
+                    literal.isdigit()
+                    and len(literal) > 1
+                    and literal.startswith("0")
+                    and any(digit != "0" for digit in literal)
+                ):
                     raise ValueError("leading zeros in decimal integer literals are not permitted")
                 elif any(character in literal.lower() for character in (".", "e")):
                     value = float(literal)
