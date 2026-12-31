@@ -166,6 +166,26 @@ class ExtendedLexingTests(unittest.TestCase):
         )
         self.assertEqual(self.run_program(source), ["1", "vrai", "vrai"])
 
+    def test_augmented_assignment_to_index_and_nested_index(self):
+        source = (
+            "compteur = 0\n"
+            "fonction index():\n"
+            "    compteur += 1\n"
+            "    retourner 0\n"
+            "valeurs = [1]\n"
+            "valeurs[index()] += 2\n"
+            "matrice = [[3]]\n"
+            "matrice[0][0] *= 4\n"
+            "afficher(compteur)\nafficher(valeurs)\nafficher(matrice)\n"
+        )
+        self.assertEqual(self.run_program(source), ["1", "[3]", "[[12]]"])
+
+    def test_augmented_assignment_to_dictionary_key(self):
+        self.assertEqual(
+            self.run_program('valeurs = {"x": 1}\nvaleurs["x"] += 4\nafficher(valeurs)\n'),
+            ["{x: 5}"],
+        )
+
     def test_set_literals_and_comprehensions(self):
         source = (
             "nombres = {3, 1, 3, 2}\n"
