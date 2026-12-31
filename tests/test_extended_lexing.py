@@ -53,6 +53,7 @@ class ExtendedLexingTests(unittest.TestCase):
     def test_decimal_integer_literal_rejects_leading_zero(self):
         with self.assertRaisesRegex(SyntaxError, "Littéral numérique invalide"):
             Parser(Lexer("valeur = 0123\n").tokenize()).parse()
+        self.assertEqual(self.run_program("afficher(0.000123)\nafficher(000)\n"), ["0.000123", "0"])
 
     def test_bytes_literals_and_indexing(self):
         self.assertEqual(self.run_program('valeur = b"PyQ"\nafficher(valeur)\nafficher(valeur[1])\n'), ["b'PyQ'", "121"])
